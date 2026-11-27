@@ -98,7 +98,7 @@ class LibraryController extends Controller
             'title'            => $validated['title'],
             'slug'             => $slug,
             'excerpt'          => $validated['excerpt'] ?? null,
-            'content'          => $validated['content'] ?? null,
+            'content'          => $validated['content'] ?? '',
             'thumbnail'        => $thumbnail,
             'resource_type'    => $validated['resource_type'],
             'file_path'        => $filePath,

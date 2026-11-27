@@ -100,7 +100,7 @@ a{color:inherit;text-decoration:none;}
  @endphp
  <div class="resource-hero">
  <div class="resource-hero-icon" style="background:{{ $bgColors[$resource->resource_type] ?? 'rgba(10,100,188,.15)' }};">
- {{ $typeIcons[$resource->resource_type] ?? '<i class="fa-solid fa-book"></i>' }}
+ {!! $typeIcons[$resource->resource_type] ?? '<i class="fa-solid fa-book"></i>' !!}
  </div>
  <div>
  <h1>{{ $resource->title }}</h1>
@@ -155,7 +155,7 @@ a{color:inherit;text-decoration:none;}
  <h3 style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;margin-bottom:16px;">Related Resources</h3>
  @foreach($related as $r)
  <a href="{{ route('library.show', $r->slug) }}" class="related-card" style="display:flex;">
- <div class="related-icon">{{ $typeIcons[$r->resource_type] ?? '<i class="fa-solid fa-book"></i>' }}</div>
+ <div class="related-icon">{!! $typeIcons[$r->resource_type] ?? '<i class="fa-solid fa-book"></i>' !!}</div>
  <div>
  <div class="related-title">{{ $r->title }}</div>
  <div class="related-meta">
@@ -175,7 +175,11 @@ a{color:inherit;text-decoration:none;}
  @if($resource->file_path)
  <div class="download-card">
  <h3>
- {{ $resource->resource_type === 'video' ? '<i class=\'fa-solid fa-video\'></i> Watch Video' : '<i class=\'fa-solid fa-download\'></i> Download ' . ($typeLabels[$resource->resource_type] ?? 'File') }}
+ @if($resource->resource_type === 'video')
+ <i class="fa-solid fa-video"></i> Watch Video
+ @else
+ <i class="fa-solid fa-download"></i> Download {{ $typeLabels[$resource->resource_type] ?? 'File' }}
+ @endif
  </h3>
  <p>
  @if($resource->file_size)

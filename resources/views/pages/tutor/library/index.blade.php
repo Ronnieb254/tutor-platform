@@ -156,7 +156,7 @@ td{padding:12px 14px;font-size:13.5px;vertical-align:middle;}
  </thead>
  <tbody>
  @php
- $typeIcons = ['article'=>'<i class=\"fa-solid fa-book\"></i>','pdf'=>'<i class=\"fa-solid fa-file-pdf\"></i>','video'=>'<i class=\"fa-solid fa-video\"></i>','notes'=>'<i class=\"fa-solid fa-note-sticky\"></i>','past_paper'=>'<i class=\"fa-solid fa-file-lines\"></i>'];
+ $typeIcons = ['article'=>'<i class="fa-solid fa-book"></i>','pdf'=>'<i class="fa-solid fa-file-pdf"></i>','video'=>'<i class="fa-solid fa-video"></i>','notes'=>'<i class="fa-solid fa-note-sticky"></i>','past_paper'=>'<i class="fa-solid fa-file-lines"></i>'];
  $typeClasses = ['article'=>'bdg-blue','pdf'=>'bdg-red','video'=>'bdg-purple','notes'=>'bdg-amber','past_paper'=>'bdg-green'];
  $typeLabels = ['article'=>'Article','pdf'=>'PDF','video'=>'Video','notes'=>'Notes','past_paper'=>'Past Paper'];
  @endphp
@@ -165,7 +165,7 @@ td{padding:12px 14px;font-size:13.5px;vertical-align:middle;}
  <td style="max-width:260px;">
  <div style="display:flex;align-items:center;gap:10px;">
  <div style="width:36px;height:36px;border-radius:9px;background:rgba(10,100,188,.08);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
- {{ $typeIcons[$resource->resource_type] ?? '<i class=\"fa-solid fa-book\"></i>' }}
+ {!! $typeIcons[$resource->resource_type] ?? '<i class="fa-solid fa-book"></i>' !!}
  </div>
  <div>
  <div style="font-weight:600;font-size:13.5px;">{{ Str::limit($resource->title, 45) }}</div>

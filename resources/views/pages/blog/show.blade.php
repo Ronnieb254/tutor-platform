@@ -40,7 +40,7 @@
  @if($post->thumbnail)
  <img src="{{ asset('storage/'.$post->thumbnail) }}" alt="{{ $post->title }}" style="width:100%;border-radius:18px;margin-bottom:28px;max-height:420px;object-fit:cover;">
  @endif
- <div class="prose">{!! nl2br(e($post->content)) !!}</div>
+ <div class="prose">{!! nl2br($post->content) !!}</div>
 
  {{-- Tags / Share --}}
  <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
