@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             TutorSeeder::class,
             StudentSeeder::class,
             SampleBookingSeeder::class,
+            TutorReviewSeeder::class,
         ]);
     }
 }
