@@ -113,6 +113,65 @@ class LibraryController extends Controller
                          ->with('success', 'Resource created successfully.');
     }
 
+    public function update(Request $request, BlogPost $post)
+    {
+        $validated = $request->validate([
+            'title'            => 'required|string|max:255',
+            'resource_type'    => 'required|in:' . implode(',', BlogPost::RESOURCE_TYPES),
+            'blog_category_id' => 'nullable|exists:blog_categories,id',
+            'subject_id'       => 'nullable|exists:subjects,id',
+            'curriculum_id'    => 'nullable|exists:curricula,id',
+            'grade_level'      => 'nullable|string|max:20',
+            'excerpt'          => 'nullable|string',
+            'content'          => 'nullable|string',
+            'file'             => 'nullable|file|max:51200',
+            'thumbnail'        => 'nullable|image|max:5120',
+            'is_published'     => 'nullable|boolean',
+        ]);
+
+        $filePath  = $post->file_path;
+        $fileSize  = $post->file_size;
+        $thumbnail = $post->thumbnail;
+
+        if ($request->hasFile('file')) {
+            // Delete old file
+            if ($post->file_path && Storage::disk('public')->exists($post->file_path)) {
+                Storage::disk('public')->delete($post->file_path);
+            }
+            $uploaded = $request->file('file');
+            $filePath = $uploaded->store('library', 'public');
+            $fileSize = $uploaded->getSize();
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            if ($post->thumbnail && Storage::disk('public')->exists($post->thumbnail)) {
+                Storage::disk('public')->delete($post->thumbnail);
+            }
+            $thumbnail = $request->file('thumbnail')->store('thumbnails', 'public');
+        }
+
+        $isPublished = (bool) ($validated['is_published'] ?? false);
+
+        $post->update([
+            'blog_category_id' => $validated['blog_category_id'] ?? null,
+            'subject_id'       => $validated['subject_id'] ?? null,
+            'curriculum_id'    => $validated['curriculum_id'] ?? null,
+            'title'            => $validated['title'],
+            'excerpt'          => $validated['excerpt'] ?? null,
+            'content'          => $validated['content'] ?? '',
+            'thumbnail'        => $thumbnail,
+            'resource_type'    => $validated['resource_type'],
+            'file_path'        => $filePath,
+            'file_size'        => $fileSize,
+            'grade_level'      => $validated['grade_level'] ?? null,
+            'is_published'     => $isPublished,
+            'published_at'     => $isPublished && !$post->published_at ? now() : $post->published_at,
+        ]);
+
+        return redirect()->route('admin.library')
+                         ->with('success', 'Resource updated successfully.');
+    }
+
     public function toggle(BlogPost $post)
     {
         $post->update([

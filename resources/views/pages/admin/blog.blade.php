@@ -161,6 +161,20 @@ $typeColors = [
                 <td>
                     <div style="display:flex;gap:6px;align-items:center;">
                         <a href="{{ route('blog.show', $post->slug) }}" target="_blank" class="btn btn-outline btn-sm">View</a>
+                        <button type="button" class="btn btn-sm btn-outline"
+                            onclick="openEditModal({{ json_encode([
+                                'id'               => $post->id,
+                                'title'            => $post->title,
+                                'resource_type'    => $post->resource_type ?? 'article',
+                                'blog_category_id' => $post->blog_category_id,
+                                'subject_id'       => $post->subject_id,
+                                'grade_level'      => $post->grade_level,
+                                'excerpt'          => $post->excerpt,
+                                'content'          => $post->content,
+                                'is_published'     => $post->is_published,
+                            ]) }})">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
                         <form method="POST" action="{{ route('admin.library.toggle', $post->id) }}" style="display:inline;">
                             @csrf
                             <button class="btn btn-sm {{ $post->is_published ? 'btn-danger' : 'btn-success' }}">
@@ -326,7 +340,212 @@ $typeColors = [
     </div>
 </div>
 
+{{-- Edit Resource Modal --}}
+<div id="edit-post-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+            <div>
+                <h3 style="font-family:'Fraunces',serif;font-size:22px;font-weight:800;color:#15281F;margin:0;">Edit Resource</h3>
+                <p style="font-size:13px;color:rgba(21,40,31,.5);margin:4px 0 0;">Update resource details</p>
+            </div>
+            <button onclick="document.getElementById('edit-post-modal').style.display='none'"
+                style="width:34px;height:34px;border-radius:50%;background:rgba(21,40,31,.07);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(21,40,31,.5);">&times;</button>
+        </div>
+
+        <form id="edit-form" method="POST" action="" enctype="multipart/form-data">
+            @csrf
+
+            {{-- Resource type picker --}}
+            <div style="margin-bottom:18px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:8px;">Resource Type <span style="color:#E8522A;">*</span></label>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+                    @foreach(['article'=>['fa-newspaper','Article','#10B981'],'video'=>['fa-circle-play','Video','#E8522A'],'notes'=>['fa-file-lines','Notes','#EEBE15'],'past_paper'=>['fa-file-alt','Past Paper','#8B5CF6']] as $type=>[$icon,$label,$color])
+                    <label style="cursor:pointer;">
+                        <input type="radio" name="resource_type" value="{{ $type }}" id="edit_type_{{ $type }}" style="display:none;"
+                            onchange="document.querySelectorAll('.edit-type-card').forEach(c=>c.style.borderColor='rgba(21,40,31,.12)');this.closest('label').querySelector('.edit-type-card').style.borderColor='{{ $color }}'">
+                        <div class="edit-type-card" style="text-align:center;padding:12px 8px;border-radius:12px;border:2px solid rgba(21,40,31,.12);transition:all .15s;">
+                            <i class="fa-solid {{ $icon }}" style="font-size:20px;color:{{ $color }};display:block;margin-bottom:6px;"></i>
+                            <span style="font-size:12px;font-weight:600;color:#15281F;">{{ $label }}</span>
+                        </div>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Title --}}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Title <span style="color:#E8522A;">*</span></label>
+                <input type="text" name="title" id="edit_title" required
+                    style="width:100%;height:44px;padding:0 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;"
+                    onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">
+            </div>
+
+            {{-- Category + Subject --}}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div>
+                    <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Category</label>
+                    <select name="blog_category_id" id="edit_category"
+                        style="width:100%;height:44px;padding:0 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;background:#fff;appearance:none;"
+                        onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">
+                        <option value="">Select category</option>
+                        @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Subject</label>
+                    <select name="subject_id" id="edit_subject"
+                        style="width:100%;height:44px;padding:0 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;background:#fff;appearance:none;"
+                        onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">
+                        <option value="">Any subject</option>
+                        @foreach($subjects as $sub)
+                        <option value="{{ $sub->id }}">{{ $sub->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            {{-- Grade level --}}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Grade / Form Level</label>
+                <select name="grade_level" id="edit_grade"
+                    style="width:100%;height:44px;padding:0 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;background:#fff;appearance:none;"
+                    onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">
+                    <option value="">All levels</option>
+                    @foreach(['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Form 1','Form 2','Form 3','Form 4','PP1','PP2','University'] as $g)
+                    <option value="{{ $g }}">{{ $g }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- Excerpt --}}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Short Description</label>
+                <input type="text" name="excerpt" id="edit_excerpt"
+                    style="width:100%;height:44px;padding:0 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;"
+                    onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">
+            </div>
+
+            {{-- Content with Quill --}}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Content / Body</label>
+                <textarea name="content" id="edit_content_hidden" style="display:none;"></textarea>
+                {{-- No data-quill attribute — manually inited in openEditModal() to avoid double init --}}
+                <div id="edit-quill-editor"></div>
+            </div>
+
+            {{-- Replace file (optional) --}}
+            <div style="margin-bottom:14px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">
+                    Replace File <span style="font-weight:400;text-transform:none;">(leave blank to keep existing)</span>
+                </label>
+                <input type="file" name="file" accept=".pdf,.doc,.docx,.mp4,.ppt,.pptx"
+                    style="font-size:13px;color:rgba(21,40,31,.6);width:100%;padding:10px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);">
+            </div>
+
+            {{-- Replace thumbnail (optional) --}}
+            <div style="margin-bottom:20px;">
+                <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Replace Thumbnail <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+                <input type="file" name="thumbnail" accept="image/*"
+                    style="font-size:13px;color:rgba(21,40,31,.6);width:100%;padding:10px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);">
+            </div>
+
+            {{-- Publish toggle --}}
+            <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:#F9FAF9;border-radius:12px;margin-bottom:20px;">
+                <input type="checkbox" name="is_published" id="edit_published" value="1" style="width:16px;height:16px;accent-color:#0A64BC;">
+                <label for="edit_published" style="font-size:14px;font-weight:600;color:#15281F;cursor:pointer;">Published</label>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="button" onclick="document.getElementById('edit-post-modal').style.display='none'"
+                    style="flex:1;height:46px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);background:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:#15281F;">
+                    Cancel
+                </button>
+                <button type="submit"
+                    style="flex:2;height:46px;border-radius:11px;border:none;background:#0A64BC;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:7px;"
+                    onmouseover="this.style.background='#120A8F'" onmouseout="this.style.background='#0A64BC'">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @push('scripts')
+<script>
+var editQuill = null;
+
+function openEditModal(data) {
+    // Set form action
+    document.getElementById('edit-form').action = '/admin/library/' + data.id + '/update';
+
+    // Populate fields
+    document.getElementById('edit_title').value   = data.title || '';
+    document.getElementById('edit_excerpt').value = data.excerpt || '';
+
+    // Category
+    var catSel = document.getElementById('edit_category');
+    catSel.value = data.blog_category_id || '';
+
+    // Subject
+    var subSel = document.getElementById('edit_subject');
+    subSel.value = data.subject_id || '';
+
+    // Grade
+    var gradeSel = document.getElementById('edit_grade');
+    gradeSel.value = data.grade_level || '';
+
+    // Resource type radio
+    var typeInput = document.getElementById('edit_type_' + (data.resource_type || 'article'));
+    if (typeInput) {
+        typeInput.checked = true;
+        document.querySelectorAll('.edit-type-card').forEach(c => c.style.borderColor = 'rgba(21,40,31,.12)');
+        var colors = {article:'#10B981',video:'#E8522A',notes:'#EEBE15',past_paper:'#8B5CF6'};
+        typeInput.closest('label').querySelector('.edit-type-card').style.borderColor = colors[data.resource_type] || '#0A64BC';
+    }
+
+    // Published checkbox
+    document.getElementById('edit_published').checked = !!data.is_published;
+
+    // Quill editor — init once, then set content
+    var editorEl = document.getElementById('edit-quill-editor');
+    if (!editQuill) {
+        editQuill = new Quill(editorEl, {
+            theme: 'snow',
+            placeholder: 'Article body, notes text, or video description...',
+            modules: {
+                toolbar: [
+                    [{ header: [2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['blockquote', 'code-block'],
+                    ['link'],
+                    ['clean']
+                ]
+            }
+        });
+        editQuill.on('text-change', function () {
+            document.getElementById('edit_content_hidden').value =
+                editQuill.root.innerHTML === '<p><br></p>' ? '' : editQuill.root.innerHTML;
+        });
+        document.getElementById('edit-form').addEventListener('submit', function () {
+            document.getElementById('edit_content_hidden').value =
+                editQuill.root.innerHTML === '<p><br></p>' ? '' : editQuill.root.innerHTML;
+        });
+    }
+    editQuill.root.innerHTML = data.content || '';
+    document.getElementById('edit_content_hidden').value = data.content || '';
+
+    // Show modal
+    document.getElementById('edit-post-modal').style.display = 'flex';
+}
+
+// Close on backdrop click
+document.getElementById('edit-post-modal').addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+});
+</script>
 <script>
 $(document).ready(function() {
     // Only init DataTables if the table has data rows

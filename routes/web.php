@@ -357,11 +357,12 @@ Route::middleware('auth')->group(function () {
         // Library management (replaces blog admin)
         Route::get('/library',                                           [App\Http\Controllers\Admin\LibraryController::class, 'index'])->name('library');
         Route::post('/library',                                          [App\Http\Controllers\Admin\LibraryController::class, 'store'])->name('library.store');
-        Route::post('/library/{post}/toggle',                            [App\Http\Controllers\Admin\LibraryController::class, 'toggle'])->name('library.toggle');
-        Route::post('/library/{post}/approve',                           [App\Http\Controllers\Admin\LibraryController::class, 'approve'])->name('library.approve');
-        Route::delete('/library/{post}',                                 [App\Http\Controllers\Admin\LibraryController::class, 'destroy'])->name('library.destroy');
         Route::post('/library/categories',                               [App\Http\Controllers\Admin\LibraryController::class, 'storeCategory'])->name('library.categories.store');
         Route::delete('/library/categories/{category}',                  [App\Http\Controllers\Admin\LibraryController::class, 'destroyCategory'])->name('library.categories.destroy');
+        Route::post('/library/{post}/toggle',                            [App\Http\Controllers\Admin\LibraryController::class, 'toggle'])->name('library.toggle');
+        Route::post('/library/{post}/approve',                           [App\Http\Controllers\Admin\LibraryController::class, 'approve'])->name('library.approve');
+        Route::post('/library/{post}/update',                            [App\Http\Controllers\Admin\LibraryController::class, 'update'])->name('library.update');
+        Route::delete('/library/{post}',                                 [App\Http\Controllers\Admin\LibraryController::class, 'destroy'])->name('library.destroy');
 
         // Categories management
         Route::get('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories');

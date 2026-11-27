@@ -515,6 +515,8 @@ window.viewDocModal = function(url, isPdf, docName) {
 // Auto-init any .quill-editor elements on the page
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-quill]').forEach(function (el) {
+        // Skip if inside the edit modal — that one manages its own Quill instance
+        if (el.closest('#edit-post-modal')) return;
         const targetName = el.dataset.quill;
         const hiddenInput = document.querySelector('textarea[name="' + targetName + '"]') ||
                             document.querySelector('input[name="' + targetName + '"]');
