@@ -1103,7 +1103,62 @@ $reviews = $tutor->reviews()->where('is_visible',true)->with('student')->latest(
         </div>
         @endforelse
         @if($reviews->hasPages())
-        <div style="margin-top:16px;">{{ $reviews->links() }}</div>
+        <div style="margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+
+          {{-- Showing X to Y of Z --}}
+          <p style="font-size:13px;color:rgba(21,40,31,.5);margin:0;">
+            Showing {{ $reviews->firstItem() }} to {{ $reviews->lastItem() }} of {{ $reviews->total() }} reviews
+          </p>
+
+          {{-- Page buttons --}}
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">
+
+            {{-- Previous --}}
+            @if($reviews->onFirstPage())
+              <span style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(21,40,31,.1);background:#F9FAF9;color:rgba(21,40,31,.3);font-size:13px;font-weight:600;cursor:not-allowed;user-select:none;">
+                <i class="fa-solid fa-chevron-left" style="font-size:10px;"></i> Prev
+              </span>
+            @else
+              <a href="{{ $reviews->previousPageUrl() }}"
+                 style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(21,40,31,.15);background:#fff;color:#15281F;font-size:13px;font-weight:600;text-decoration:none;transition:all .15s;"
+                 onmouseover="this.style.borderColor='#0A64BC';this.style.color='#0A64BC'"
+                 onmouseout="this.style.borderColor='rgba(21,40,31,.15)';this.style.color='#15281F'">
+                <i class="fa-solid fa-chevron-left" style="font-size:10px;"></i> Prev
+              </a>
+            @endif
+
+            {{-- Page numbers --}}
+            @foreach($reviews->getUrlRange(1, $reviews->lastPage()) as $page => $url)
+              @if($page == $reviews->currentPage())
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#0A64BC;color:#fff;font-size:13px;font-weight:700;border:1.5px solid #0A64BC;">
+                  {{ $page }}
+                </span>
+              @else
+                <a href="{{ $url }}"
+                   style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#15281F;font-size:13px;font-weight:600;border:1.5px solid rgba(21,40,31,.12);text-decoration:none;transition:all .15s;"
+                   onmouseover="this.style.background='rgba(10,100,188,.07)';this.style.borderColor='#0A64BC';this.style.color='#0A64BC'"
+                   onmouseout="this.style.background='#fff';this.style.borderColor='rgba(21,40,31,.12)';this.style.color='#15281F'">
+                  {{ $page }}
+                </a>
+              @endif
+            @endforeach
+
+            {{-- Next --}}
+            @if($reviews->hasMorePages())
+              <a href="{{ $reviews->nextPageUrl() }}"
+                 style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(21,40,31,.15);background:#fff;color:#15281F;font-size:13px;font-weight:600;text-decoration:none;transition:all .15s;"
+                 onmouseover="this.style.borderColor='#0A64BC';this.style.color='#0A64BC'"
+                 onmouseout="this.style.borderColor='rgba(21,40,31,.15)';this.style.color='#15281F'">
+                Next <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+              </a>
+            @else
+              <span style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(21,40,31,.1);background:#F9FAF9;color:rgba(21,40,31,.3);font-size:13px;font-weight:600;cursor:not-allowed;user-select:none;">
+                Next <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+              </span>
+            @endif
+
+          </div>
+        </div>
         @endif
       </div>
 
