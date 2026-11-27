@@ -116,7 +116,7 @@
  <td style="max-width:280px;">
  <div style="display:flex;align-items:center;gap:10px;">
  <div style="width:36px;height:36px;border-radius:9px;background:rgba(10,100,188,.08);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
- {{ $typeIcons[$resource->resource_type] ?? '<i class="fa-solid fa-book"></i>' }}
+ {!! $typeIcons[$resource->resource_type] ?? '<i class="fa-solid fa-book"></i>' !!}
  </div>
  <div>
  <div style="font-weight:600;font-size:13.5px;color:var(--text);">{{ Str::limit($resource->title, 50) }}</div>

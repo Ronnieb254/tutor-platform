@@ -235,6 +235,21 @@
  }
  </style>
  @stack('styles')
+ {{-- Quill rich text editor --}}
+ <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+ <style>
+ /* Quill overrides to match Mwalimu admin theme */
+ .ql-toolbar.ql-snow{border-radius:11px 11px 0 0;border-color:rgba(21,40,31,.15)!important;background:#F9FAF9;padding:8px 10px;}
+ .ql-container.ql-snow{border-radius:0 0 11px 11px;border-color:rgba(21,40,31,.15)!important;font-family:'DM Sans',sans-serif;font-size:14px;}
+ .ql-editor{min-height:160px;line-height:1.65;}
+ .ql-editor.ql-blank::before{color:rgba(21,40,31,.35);font-style:normal;}
+ .ql-snow .ql-stroke{stroke:rgba(21,40,31,.6);}
+ .ql-snow .ql-fill{fill:rgba(21,40,31,.6);}
+ .ql-snow.ql-toolbar button:hover .ql-stroke,
+ .ql-snow.ql-toolbar button.ql-active .ql-stroke{stroke:#0A64BC!important;}
+ .ql-snow.ql-toolbar button:hover .ql-fill,
+ .ql-snow.ql-toolbar button.ql-active .ql-fill{fill:#0A64BC!important;}
+ </style>
 </head>
 <body>
 <div class="admin-wrap" x-data="{ sidebarOpen: false }">
@@ -495,6 +510,51 @@ window.viewDocModal = function(url, isPdf, docName) {
 @endif
 </script>
 @stack('scripts')
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script>
+// Auto-init any .quill-editor elements on the page
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-quill]').forEach(function (el) {
+        const targetName = el.dataset.quill;
+        const hiddenInput = document.querySelector('textarea[name="' + targetName + '"]') ||
+                            document.querySelector('input[name="' + targetName + '"]');
+
+        const quill = new Quill(el, {
+            theme: 'snow',
+            placeholder: el.dataset.placeholder || 'Write here...',
+            modules: {
+                toolbar: [
+                    [{ header: [2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['blockquote', 'code-block'],
+                    ['link'],
+                    ['clean']
+                ]
+            }
+        });
+
+        // Pre-populate with existing content
+        if (hiddenInput && hiddenInput.value) {
+            quill.root.innerHTML = hiddenInput.value;
+        }
+
+        // Sync to hidden input on every change
+        quill.on('text-change', function () {
+            if (hiddenInput) {
+                hiddenInput.value = quill.root.innerHTML === '<p><br></p>' ? '' : quill.root.innerHTML;
+            }
+        });
+
+        // Also sync on form submit (belt and suspenders)
+        el.closest('form')?.addEventListener('submit', function () {
+            if (hiddenInput) {
+                hiddenInput.value = quill.root.innerHTML === '<p><br></p>' ? '' : quill.root.innerHTML;
+            }
+        });
+    });
+});
+</script>
 </body>
 </html>
 

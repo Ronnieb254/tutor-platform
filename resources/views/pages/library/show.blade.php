@@ -54,6 +54,10 @@ a{color:inherit;text-decoration:none;}
 .prose li{margin-bottom:6px;}
 .prose blockquote{border-left:3px solid var(--trust-blue);padding-left:16px;color:var(--muted);margin:20px 0;font-style:italic;}
 .prose a{color:var(--trust-blue);text-decoration:underline;}
+.prose code{background:rgba(21,40,31,.07);border-radius:5px;padding:2px 6px;font-size:13px;font-family:monospace;}
+.prose pre{background:rgba(21,40,31,.06);border-radius:10px;padding:16px;overflow-x:auto;margin-bottom:16px;font-size:13px;font-family:monospace;line-height:1.6;}
+.prose strong{font-weight:700;}
+.prose em{font-style:italic;}
 
 /* Download card */
 .download-card{background:var(--ink);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px;}
@@ -118,21 +122,21 @@ a{color:inherit;text-decoration:none;}
  <span class="bdg" style="background:rgba(16,185,129,.15);color:#065f46;">{{ $resource->subject->name }}</span>
  @endif
  <span style="font-size:13px;color:rgba(255,255,255,.5);">
- By {{ $resource->author->name }}  {{ $resource->published_at?->format('M j, Y') }}
+ By Admin &middot; {{ $resource->published_at?->format('M j, Y') }}
  </span>
  </div>
+ @php
+ $heroDesc = $resource->excerpt ?: Str::limit(strip_tags($resource->content), 200);
+ @endphp
+ @if($heroDesc)
+ <p style="font-size:16px;font-style:italic;color:rgba(255,255,255,.7);margin:14px 0 0;line-height:1.6;max-width:680px;">{{ $heroDesc }}</p>
+ @endif
  </div>
  </div>
 
  <div class="layout">
  {{-- Main content --}}
  <div>
- @if($resource->excerpt)
- <div class="card card-p" style="margin-bottom:20px;background:rgba(10,100,188,.04);border-color:rgba(10,100,188,.15);">
- <p style="font-size:15px;font-style:italic;color:var(--muted);line-height:1.7;">{{ $resource->excerpt }}</p>
- </div>
- @endif
-
  @if($resource->content)
  <div class="card card-p" style="margin-bottom:20px;">
  <div class="prose">{!! $resource->content !!}</div>

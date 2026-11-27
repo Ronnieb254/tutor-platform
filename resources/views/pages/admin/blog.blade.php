@@ -275,10 +275,10 @@ $typeColors = [
             {{-- Content --}}
             <div style="margin-bottom:14px;">
                 <label style="font-size:12px;font-weight:700;color:rgba(21,40,31,.5);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px;">Content / Body <span style="font-weight:400;text-transform:none;">(optional for PDFs)</span></label>
-                <textarea name="content" rows="4"
-                    style="width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid rgba(21,40,31,.15);font-size:14px;font-family:inherit;outline:none;resize:vertical;line-height:1.6;"
-                    placeholder="Article body, notes text, or video description..."
-                    onfocus="this.style.borderColor='#0A64BC'" onblur="this.style.borderColor='rgba(21,40,31,.15)'">{{ old('content') }}</textarea>
+                {{-- Hidden textarea carries the value on submit --}}
+                <textarea name="content" id="content-hidden" style="display:none;"></textarea>
+                {{-- Quill editor mounts here --}}
+                <div data-quill="content" data-placeholder="Article body, notes text, or video description..."></div>
             </div>
 
             {{-- File upload --}}

@@ -13,6 +13,10 @@
 .prose li{margin-bottom:8px;}
 .prose strong{font-weight:700;}
 .prose blockquote{border-left:4px solid var(--trust-blue);padding:12px 20px;background:rgba(10,100,188,.05);border-radius:0 12px 12px 0;margin:20px 0;font-style:italic;color:var(--muted);}
+.prose code{background:rgba(21,40,31,.07);border-radius:5px;padding:2px 6px;font-size:14px;font-family:monospace;}
+.prose pre{background:rgba(21,40,31,.06);border-radius:10px;padding:16px;overflow-x:auto;margin-bottom:18px;font-size:14px;font-family:monospace;line-height:1.6;}
+.prose a{color:var(--trust-blue);text-decoration:underline;}
+.prose em{font-style:italic;}
 </style>
 </head>
 <body>
