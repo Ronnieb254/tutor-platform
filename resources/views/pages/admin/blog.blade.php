@@ -162,7 +162,7 @@ $typeColors = [
                     <div style="display:flex;gap:6px;align-items:center;">
                         <a href="{{ route('blog.show', $post->slug) }}" target="_blank" class="btn btn-outline btn-sm">View</a>
                         <form method="POST" action="{{ route('admin.library.toggle', $post->id) }}" style="display:inline;">
-                            @csrf @method('PATCH')
+                            @csrf
                             <button class="btn btn-sm {{ $post->is_published ? 'btn-danger' : 'btn-success' }}">
                                 {{ $post->is_published ? 'Unpublish' : 'Publish' }}
                             </button>
