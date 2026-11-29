@@ -58,6 +58,7 @@ Route::get('/group-sessions', [App\Http\Controllers\GroupSessionController::clas
 // Constrain to numeric IDs so the static /my-sessions route is never swallowed by this wildcard
 Route::get('/group-sessions/{groupSession}', [App\Http\Controllers\GroupSessionController::class, 'show'])->name('group-sessions.show')->whereNumber('groupSession');
 Route::get('/group-sessions/{groupSession}/checkout', [App\Http\Controllers\GroupSessionController::class, 'checkout'])->name('group-sessions.checkout')->whereNumber('groupSession');
+Route::post('/group-sessions/{groupSession}/enroll', [App\Http\Controllers\GroupSessionController::class, 'enroll'])->name('group-sessions.enroll')->whereNumber('groupSession');
 Route::get('/group-sessions/payment-pending/{reference}', [App\Http\Controllers\GroupSessionController::class, 'paymentPending'])->name('group-sessions.payment-pending');
 
 // Group session suggestions (poll widget) - public access (guests allowed)

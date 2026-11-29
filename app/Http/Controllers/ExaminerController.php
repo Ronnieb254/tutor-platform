@@ -15,7 +15,7 @@ class ExaminerController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        // $this->middleware() removed — Laravel 12 requires middleware on routes
     }
 
     /**
