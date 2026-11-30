@@ -135,7 +135,8 @@ Route::middleware('auth')->group(function () {
 });
 
 // Document view (public for approved passport photos, secured by controller logic for other docs)
-Route::get('/tutor/documents/{document}/view', [App\Http\Controllers\TutorController::class, 'viewDocument'])->name('tutor.documents.view');
+// This MUST be outside auth middleware to allow public access to passport photos
+Route::get('/tutor/documents/{document}/view', [App\Http\Controllers\TutorController::class, 'viewDocument'])->name('tutor.documents.view')->withoutMiddleware(['auth']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');

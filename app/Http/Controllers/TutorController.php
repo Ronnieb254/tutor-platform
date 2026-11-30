@@ -99,7 +99,6 @@ class TutorController extends Controller
             ->header('Content-Type', $mimeType)
             ->header('Content-Disposition', 'inline; filename="' . $document->original_name . '"');
     }
-    }
 
     public function updateAvailability(Request $request)
     {
