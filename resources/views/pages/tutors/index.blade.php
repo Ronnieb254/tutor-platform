@@ -149,10 +149,17 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  @else
  <div style="display:grid;grid-template-columns:1fr;gap:16px;" class="tgrid">
  @foreach($tutors as $tutor)
- @php $col=$colors[($tutor->id-1)%count($colors)]; @endphp
+ @php 
+ $col=$colors[($tutor->id-1)%count($colors)];
+ $passportPhoto = $tutor->documents()->where('type', 'passport_photo')->where('status', 'approved')->first();
+ @endphp
  <div class="tc">
  <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
+ @if($passportPhoto && $passportPhoto->file_path)
+ <img src="{{ asset('storage/' . $passportPhoto->file_path) }}" alt="{{ $tutor->user->name }}" style="width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;">
+ @else
  <div style="width:58px;height:58px;border-radius:16px;background:{{ $col }};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;">{{ substr($tutor->user->name,0,1) }}</div>
+ @endif
  <div style="flex:1;min-width:0;">
  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
  <div>

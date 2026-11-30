@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltersByCurriculum;
 use App\Models\ExaminerClinic;
-use App\Models\ExaminerClinicEnrollment;
+use App\Models\ClinicEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -44,8 +44,8 @@ class ExaminerClinicEnrollmentController extends Controller
         // Get user's enrolled clinic IDs
         $enrolledClinicIds = [];
         if (Auth::check()) {
-            $enrolledClinicIds = ExaminerClinicEnrollment::where('user_id', Auth::id())
-                ->pluck('examiner_clinic_id')
+            $enrolledClinicIds = ClinicEnrollment::where('student_id', Auth::id())
+                ->pluck('clinic_id')
                 ->toArray();
         }
 
@@ -66,14 +66,16 @@ class ExaminerClinicEnrollmentController extends Controller
         $userEnrollment = null;
 
         if (Auth::check()) {
-            $userEnrollment = ExaminerClinicEnrollment::where('examiner_clinic_id', $examinerClinic->id)
-                ->where('user_id', Auth::id())
+            $userEnrollment = ClinicEnrollment::where('clinic_id', $examinerClinic->id)
+                ->where('student_id', Auth::id())
                 ->first();
             $isEnrolled = $userEnrollment !== null;
         }
 
-        return view('pages.examiner-clinics.show', compact(
-            'examinerClinic',
+        $clinic = $examinerClinic;
+        
+        return view('pages.examiner-clinic-details', compact(
+            'clinic',
             'enrollmentCount',
             'spotsRemaining',
             'isEnrolled',
@@ -98,8 +100,8 @@ class ExaminerClinicEnrollmentController extends Controller
         }
 
         // Check if user is already enrolled
-        $existingEnrollment = ExaminerClinicEnrollment::where('examiner_clinic_id', $examinerClinic->id)
-            ->where('user_id', $user->id)
+        $existingEnrollment = ClinicEnrollment::where('clinic_id', $examinerClinic->id)
+            ->where('student_id', $user->id)
             ->first();
 
         if ($existingEnrollment) {
@@ -127,9 +129,9 @@ class ExaminerClinicEnrollmentController extends Controller
         }
 
         // Create enrollment
-        ExaminerClinicEnrollment::create([
-            'examiner_clinic_id' => $examinerClinic->id,
-            'user_id' => $user->id,
+        ClinicEnrollment::create([
+            'clinic_id' => $examinerClinic->id,
+            'student_id' => $user->id,
             'enrolled_at' => now(),
         ]);
 
@@ -143,8 +145,8 @@ class ExaminerClinicEnrollmentController extends Controller
     {
         $user = Auth::user();
 
-        $enrollment = ExaminerClinicEnrollment::where('examiner_clinic_id', $examinerClinic->id)
-            ->where('user_id', $user->id)
+        $enrollment = ClinicEnrollment::where('clinic_id', $examinerClinic->id)
+            ->where('student_id', $user->id)
             ->first();
 
         if (!$enrollment) {
@@ -174,8 +176,8 @@ class ExaminerClinicEnrollmentController extends Controller
         $user = Auth::user();
 
         // Check if user is enrolled
-        $enrollment = ExaminerClinicEnrollment::where('examiner_clinic_id', $examinerClinic->id)
-            ->where('user_id', $user->id)
+        $enrollment = ClinicEnrollment::where('clinic_id', $examinerClinic->id)
+            ->where('student_id', $user->id)
             ->first();
 
         if (!$enrollment) {
@@ -209,8 +211,8 @@ class ExaminerClinicEnrollmentController extends Controller
     {
         $user = Auth::user();
 
-        $enrollments = ExaminerClinicEnrollment::with(['examinerClinic.subject'])
-            ->where('user_id', $user->id)
+        $enrollments = ClinicEnrollment::with(['examinerClinic.subject'])
+            ->where('student_id', $user->id)
             ->whereHas('examinerClinic', function ($q) {
                 $q->whereIn('status', ['upcoming', 'in_progress']);
             })

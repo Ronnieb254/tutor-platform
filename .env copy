@@ -16,14 +16,7 @@ CACHE_STORE=database
 QUEUE_CONNECTION=database
 SESSION_DRIVER=database
 
-MAIL_MAILER=smtp
-MAIL_HOST=mail.ovaldesk.co.ke
-MAIL_PORT=465
-MAIL_USERNAME=support@ovaldesk.co.ke
-MAIL_PASSWORD="Confidential@2026"
-MAIL_ENCRYPTION=ssl
-MAIL_FROM_ADDRESS=support@ovaldesk.co.ke
-MAIL_FROM_NAME="Mwalimu"
+
 
 PAYSTACK_PUBLIC_KEY=pk_test_xxxxxxxxxxxx
 PAYSTACK_SECRET_KEY=sk_test_xxxxxxxxxxxx

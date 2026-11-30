@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="//unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 <style>
 :root{--ink:#15281F;--cream:#FBF5E6;--trust-blue:#0A64BC;--coral:#E8522A;--mint:#10B981;--gold:#EEBE15;--muted:rgba(21,40,31,.55);--hair:rgba(21,40,31,.1);}
@@ -233,7 +234,7 @@ a{color:inherit;text-decoration:none;}
  @endif
  <li>
  <span class="meta-label">Posted by</span>
- <span class="meta-value">{{ $resource->author->name }}</span>
+ <span class="meta-value">{{ $resource->author->role === 'admin' ? 'Mwalimu Team' : $resource->author->name }}</span>
  </li>
  <li>
  <span class="meta-label">Published</span>

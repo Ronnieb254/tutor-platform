@@ -405,6 +405,13 @@ $activeTab = request('tab','overview');
                 Bookings
                 @if($pendingBookings > 0)<span class="sb-badge">{{ $pendingBookings }}</span>@endif
             </button>
+            <button type="button" class="sb-item" :class="tab==='group-clinics'?'active':''" @click="tab='group-clinics';sidebarOpen=false">
+                <i class="fa-solid fa-users fa-fw" style="font-size:14px;"></i>
+                Group Sessions & Clinics
+                @if(isset($upcomingGroupSessionsCount) && isset($upcomingClinicsCount) && ($upcomingGroupSessionsCount + $upcomingClinicsCount) > 0)
+                <span class="sb-badge">{{ $upcomingGroupSessionsCount + $upcomingClinicsCount }}</span>
+                @endif
+            </button>
             <button type="button" class="sb-item" :class="tab==='history'?'active':''" @click="tab='history';sidebarOpen=false">
                 <i class="fa-solid fa-clock-rotate-left fa-fw" style="font-size:14px;"></i>
                 Session History
@@ -913,6 +920,115 @@ $activeTab = request('tab','overview');
             </table>
         </div>
     </div>
+</div>
+
+{{-- ----------------------- GROUP SESSIONS & CLINICS TAB ----------------------- --}}
+<div x-show="tab==='group-clinics'" x-cloak>
+    @php
+    $upcomingGroupSessions = $upcomingGroupSessions ?? collect();
+    $upcomingClinics = $upcomingClinics ?? collect();
+    @endphp
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;" class="group-clinics-stats-g">
+        <div class="stat" style="padding:14px 16px;text-align:center;">
+            <div style="font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--ink);">{{ $upcomingGroupSessions->count() }}</div>
+            <div style="font-size:12px;color:var(--muted);">Upcoming Group Sessions</div>
+        </div>
+        <div class="stat" style="padding:14px 16px;text-align:center;">
+            <div style="font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--ink);">{{ $upcomingClinics->count() }}</div>
+            <div style="font-size:12px;color:var(--muted);">Upcoming Clinics</div>
+        </div>
+    </div>
+    <style>.group-clinics-stats-g{grid-template-columns:1fr!important;}@media(min-width:640px){.group-clinics-stats-g{grid-template-columns:repeat(2,1fr)!important;}}</style>
+    {{-- Group Sessions --}}
+    @if($upcomingGroupSessions->isNotEmpty())
+    <div class="card" style="margin-bottom:20px;">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--hair);">
+            <div class="sec-title">Upcoming Group Sessions</div>
+            <div class="sec-sub">Sessions with multiple students at once</div>
+        </div>
+        @foreach($upcomingGroupSessions as $gs)
+        <div style="padding:14px 20px;border-bottom:1px solid rgba(21,40,31,.05);display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div class="av" style="width:44px;height:44px;background:#8B5CF6;border-radius:12px;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;">
+                <i class="fa-solid fa-users" style="font-size:18px;"></i>
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <div style="font-weight:600;font-size:14px;">{{ $gs->title }}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    {{ $gs->subject?->name ?? 'General' }} • {{ $gs->duration_minutes }}min
+                    @if($gs->is_part_of_series && $gs->series_title)
+                    • <span style="color:var(--trust-blue);">{{ $gs->series_title }}</span>
+                    @endif
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    <i class="fa-solid fa-user-group fa-fw"></i> {{ $gs->enrolled_count ?? 0 }}/{{ $gs->max_students }} enrolled
+                </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+                <div style="font-weight:600;font-size:13px;">{{ $gs->scheduled_at->setTimezone('Africa/Nairobi')->format('D, M j') }}</div>
+                <div style="font-size:12px;color:var(--muted);">{{ $gs->scheduled_at->setTimezone('Africa/Nairobi')->format('g:ia') }} EAT</div>
+            </div>
+            @php 
+            $status = $gs->status ?? 'scheduled';
+            $statusColors = ['active'=>'bdg-blue','scheduled'=>'bdg-blue','cancelled'=>'bdg-gray','completed'=>'bdg-green']; 
+            @endphp
+            <span class="bdg {{ $statusColors[$status] ?? 'bdg-gray' }}" style="flex-shrink:0;">{{ ucfirst($status) }}</span>
+            <a href="{{ route('examiner-clinics.show', $gs->id) }}" class="btn btn-o btn-sm" style="flex-shrink:0;">
+                <i class="fa-solid fa-eye fa-fw"></i> View
+            </a>
+        </div>
+        @endforeach
+    </div>
+    @endif
+    {{-- Clinics --}}
+    @if($upcomingClinics->isNotEmpty())
+    <div class="card" style="margin-bottom:20px;">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--hair);">
+            <div class="sec-title">Upcoming Clinics</div>
+            <div class="sec-sub">Specialized focused learning sessions</div>
+        </div>
+        @foreach($upcomingClinics as $clinic)
+        <div style="padding:14px 20px;border-bottom:1px solid rgba(21,40,31,.05);display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div class="av" style="width:44px;height:44px;background:#10B981;border-radius:12px;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;">
+                <i class="fa-solid fa-flask" style="font-size:18px;"></i>
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <div style="font-weight:600;font-size:14px;">{{ $clinic->title }}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    {{ $clinic->subject?->name ?? 'General' }} • {{ $clinic->duration_minutes }}min
+                    @if($clinic->is_part_of_series && $clinic->series_title)
+                    • <span style="color:var(--trust-blue);">{{ $clinic->series_title }}</span>
+                    @endif
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    <i class="fa-solid fa-user-group fa-fw"></i> {{ $clinic->enrolled_count ?? 0 }}/{{ $clinic->max_students }} enrolled
+                </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+                <div style="font-weight:600;font-size:13px;">{{ $clinic->scheduled_at->setTimezone('Africa/Nairobi')->format('D, M j') }}</div>
+                <div style="font-size:12px;color:var(--muted);">{{ $clinic->scheduled_at->setTimezone('Africa/Nairobi')->format('g:ia') }} EAT</div>
+            </div>
+            @php 
+            $status = $clinic->status ?? 'scheduled';
+            $statusColors = ['active'=>'bdg-blue','scheduled'=>'bdg-blue','cancelled'=>'bdg-gray','completed'=>'bdg-green']; 
+            @endphp
+            <span class="bdg {{ $statusColors[$status] ?? 'bdg-gray' }}" style="flex-shrink:0;">{{ ucfirst($status) }}</span>
+            <a href="{{ route('examiner-clinics.show', $clinic->id) }}" class="btn btn-o btn-sm" style="flex-shrink:0;">
+                <i class="fa-solid fa-eye fa-fw"></i> View
+            </a>
+        </div>
+        @endforeach
+    </div>
+    @endif
+    {{-- Empty state --}}
+    @if($upcomingGroupSessions->isEmpty() && $upcomingClinics->isEmpty())
+    <div class="card">
+        <div style="padding:48px 20px;text-align:center;">
+            <i class="fa-solid fa-users" style="font-size:40px;color:rgba(21,40,31,.15);margin-bottom:12px;display:block;"></i>
+            <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:6px;">No group sessions or clinics scheduled</div>
+            <div style="font-size:13px;color:var(--muted);">Your upcoming group sessions and clinics will appear here</div>
+        </div>
+    </div>
+    @endif
 </div>
 
 {{-- ----------------------- SESSION HISTORY TAB ----------------------- --}}

@@ -117,12 +117,7 @@ a{color:inherit;text-decoration:none;}
         </div>
         <h1>The Mwalimu Library</h1>
         <p>Curated past papers, study notes in PDF, and top rated video lessons  all in one place.</p>
-        @if(!empty($track))
-        <p style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:8px;">
-            Showing resources for <strong style="color:#fff;">{{ ucfirst($track) }}</strong> curriculum track.
-            <a href="{{ route('curriculum.select') }}" style="color:#EEBE15;text-decoration:underline;">Change track</a>
-        </p>
-        @endif
+       
         <form method="GET" action="{{ route('library.index') }}" class="hero-search">
             <input type="text" name="search" placeholder="Search resources, subjects, topics" value="{{ request('search') }}">
             <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>

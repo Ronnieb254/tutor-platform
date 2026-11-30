@@ -163,6 +163,26 @@ class DashboardController extends Controller
                                ->orWhereNull('curriculum_id'))
         ])->get()->filter(fn($cat) => $cat->subjects->isNotEmpty())->values();
 
+        // Group Sessions and Clinics - tutors can be assigned to teach them
+        $upcomingGroupSessions = \App\Models\ExaminerClinic::where('tutor_id', $user->id)
+            ->where('is_group_session', true)
+            ->where('status', '!=', 'cancelled')
+            ->where('scheduled_at', '>', now())
+            ->withCount('enrollments as enrolled_count')
+            ->orderBy('scheduled_at')
+            ->get();
+
+        $upcomingClinics = \App\Models\ExaminerClinic::where('tutor_id', $user->id)
+            ->where('is_group_session', false)
+            ->where('status', '!=', 'cancelled')
+            ->where('scheduled_at', '>', now())
+            ->withCount('enrollments as enrolled_count')
+            ->orderBy('scheduled_at')
+            ->get();
+
+        $upcomingGroupSessionsCount = $upcomingGroupSessions->count();
+        $upcomingClinicsCount = $upcomingClinics->count();
+
         return view('pages.dashboard.tutor', compact(
             'user',
             'profile',
@@ -181,7 +201,11 @@ class DashboardController extends Controller
             'upcoming',
             'unreadNotifs',
             'earnings',
-            'categories'
+            'categories',
+            'upcomingGroupSessions',
+            'upcomingClinics',
+            'upcomingGroupSessionsCount',
+            'upcomingClinicsCount'
         ));
     }
 
