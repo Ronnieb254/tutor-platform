@@ -34,7 +34,9 @@ if(!in_array($track,['kenyan','international'])){$track='kenyan';}
 if($track && in_array($track,['kenyan','international'])){session(['curriculum_track'=>$track,'curriculum_variant'=>$track]);}
 $categories=Category::active()->with(['subjects'=>fn($q)=>$q->where('is_active',true)->whereHas('curriculum',fn($c)=>$c->where('track',$track))->orWhere(fn($q2)=>$q2->where('is_active',true)->whereNull('curriculum_id'))])->get();
 $subjects=$catId?Subject::where('category_id',$catId)->active()->where(fn($q)=>$q->whereHas('curriculum',fn($c)=>$c->where('track',$track))->orWhereNull('curriculum_id'))->get():collect();
-$q=TutorProfile::approved()->with(['user','subjects','approvedCurricula'])
+$q=TutorProfile::approved()->with(['user','subjects','approvedCurricula','documents' => function($query) {
+    $query->where('type', 'passport_photo')->where('status', 'approved');
+}])
  ->when($search,fn($x)=>$x->search($search))
  ->when($subjId,fn($x)=>$x->whereHas('subjects',fn($s)=>$s->where('subjects.id',$subjId)))
  ->when($catId&&!$subjId,fn($x)=>$x->whereHas('subjects',fn($s)=>$s->where('category_id',$catId)))
@@ -151,7 +153,8 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  @foreach($tutors as $tutor)
  @php 
  $col=$colors[($tutor->id-1)%count($colors)];
- $passportPhoto = $tutor->documents()->where('type', 'passport_photo')->where('status', 'approved')->first();
+ // Passport photo is now eager-loaded via documents relationship
+ $passportPhoto = $tutor->documents->first();
  @endphp
  <div class="tc">
  <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
