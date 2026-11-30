@@ -104,46 +104,19 @@ class TutorController extends Controller
             abort(404, 'Document file not found.');
         }
 
-        // Get the full file path
-        $filePath = Storage::disk('public')->path($document->file_path);
-        
-        // Determine mime type
+        // Get file content and mime type
+        $file = Storage::disk('public')->get($document->file_path);
         $mimeType = Storage::disk('public')->mimeType($document->file_path);
-        
-        // Fallback mime type detection if storage returns false
-        if (!$mimeType) {
-            $extension = strtolower(pathinfo($document->file_path, PATHINFO_EXTENSION));
-            $mimeType = match($extension) {
-                'jpg', 'jpeg' => 'image/jpeg',
-                'png' => 'image/png',
-                'gif' => 'image/gif',
-                'webp' => 'image/webp',
-                'pdf' => 'application/pdf',
-                default => 'application/octet-stream',
-            };
-        }
 
         \Log::info('Document served successfully', [
             'document_id' => $document->id,
             'mime_type' => $mimeType,
-            'file_extension' => pathinfo($document->file_path, PATHINFO_EXTENSION),
-            'file_size' => filesize($filePath),
         ]);
 
-        // For images, use file response which is more efficient
-        if (str_starts_with($mimeType, 'image/')) {
-            return response()->file($filePath, [
-                'Content-Type' => $mimeType,
-                'Cache-Control' => 'public, max-age=31536000',
-            ]);
-        }
-
-        // For PDFs and other files, serve inline
-        $file = Storage::disk('public')->get($document->file_path);
+        // Return file response
         return response($file, 200)
             ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $document->original_name . '"')
-            ->header('Cache-Control', 'public, max-age=31536000');
+            ->header('Content-Disposition', 'inline; filename="' . $document->original_name . '"');
     }
     }
 
