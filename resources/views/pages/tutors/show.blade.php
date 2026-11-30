@@ -870,9 +870,20 @@ $reviews = $tutor->reviews()->where('is_visible',true)->with('student')->latest(
     {{-- Profile Header --}}
     <div style="display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:32px;">
       {{-- Avatar --}}
+      @php $passportPhoto = $tutor->documents->first(); @endphp
+      @if($passportPhoto && $passportPhoto->file_path)
+      <img src="{{ route('tutor.documents.view', $passportPhoto->id) }}" 
+           alt="{{ $tutor->user->name }}" 
+           style="width:100px;height:100px;border-radius:22px;object-fit:cover;flex-shrink:0;border:3px solid rgba(255,255,255,.15);"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div style="width:100px;height:100px;border-radius:22px;background:{{ $avColor }};display:none;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:44px;font-weight:700;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.15);">
+        {{ strtoupper(substr($tutor->user->name,0,1)) }}
+      </div>
+      @else
       <div style="width:100px;height:100px;border-radius:22px;background:{{ $avColor }};display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:44px;font-weight:700;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.15);">
         {{ strtoupper(substr($tutor->user->name,0,1)) }}
       </div>
+      @endif
 
       {{-- Info Column --}}
       <div style="flex:1;min-width:0;">

@@ -159,7 +159,7 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  <div class="tc">
  <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
  @if($passportPhoto && $passportPhoto->file_path)
- <img src="{{ str_starts_with($passportPhoto->file_path, 'http') ? $passportPhoto->file_path : asset('storage/' . $passportPhoto->file_path) }}" 
+ <img src="{{ route('tutor.documents.view', $passportPhoto->id) }}" 
       alt="{{ $tutor->user->name }}" 
       style="width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;"
       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">

@@ -16507,3 +16507,11 @@ Did you mean one of these?
 #58 C:/Program Files/Herd/resources/app.asar.unpacked/resources/valet/server.php(140): require('C://Users//Admini...')
 #59 {main}
 "} 
+[2026-11-30 12:26:54] local.INFO: viewDocument called {"document_id":4,"user_id":2,"is_admin":false,"file_path":"documents/13/aU6cS636GNoz6X4x9XiHETOyH1B8xoBFPDpPkhXR.jpg"} 
+[2026-11-30 12:26:54] local.WARNING: Unauthorized document access attempt {"user_id":2,"document_id":4,"tutor_user_id":13} 
+[2026-11-30 12:27:01] local.INFO: viewDocument called {"document_id":4,"user_id":2,"is_admin":false,"file_path":"documents/13/aU6cS636GNoz6X4x9XiHETOyH1B8xoBFPDpPkhXR.jpg"} 
+[2026-11-30 12:27:01] local.WARNING: Unauthorized document access attempt {"user_id":2,"document_id":4,"tutor_user_id":13} 
+[2026-11-30 12:27:13] local.INFO: viewDocument called {"document_id":4,"user_id":2,"is_admin":false,"file_path":"documents/13/aU6cS636GNoz6X4x9XiHETOyH1B8xoBFPDpPkhXR.jpg"} 
+[2026-11-30 12:27:13] local.WARNING: Unauthorized document access attempt {"user_id":2,"document_id":4,"tutor_user_id":13} 
+[2026-11-30 12:27:28] local.INFO: viewDocument called {"document_id":4,"user_id":2,"is_admin":false,"file_path":"documents/13/aU6cS636GNoz6X4x9XiHETOyH1B8xoBFPDpPkhXR.jpg"} 
+[2026-11-30 12:27:28] local.WARNING: Unauthorized document access attempt {"user_id":2,"document_id":4,"tutor_user_id":13} 

@@ -91,6 +91,7 @@ class HomeController extends Controller
             'subjects.category',
             'reviews.student',
             'availabilities',
+            'documents' => fn($q) => $q->where('type', 'passport_photo')->where('status', 'approved'),
         ])->findOrFail($id);
         return view('pages.tutors.show', compact('tutor'));
     }
