@@ -69,49 +69,30 @@ class TutorController extends Controller
     {
         $user = auth()->user();
         
-        \Log::info('viewDocument called', [
-            'document_id' => $document->id,
-            'user_id' => $user?->id ?? 'guest',
-            'is_admin' => $user ? $user->isAdmin() : false,
-            'file_path' => $document->file_path,
-        ]);
-        
         // Authorization: 
         // 1. Approved passport photos are public (for tutor listings)
         // 2. Owner (tutor) can view their own documents
         // 3. Admin can view all documents
         $isPublicPassportPhoto = ($document->type === 'passport_photo' && $document->status === 'approved');
-        $isOwner = $user && $document->tutorProfile->user_id === $user->id;
-        $isAdmin = $user && $user->isAdmin();
         
-        if (!$isPublicPassportPhoto && !$isOwner && !$isAdmin) {
-            \Log::warning('Unauthorized document access attempt', [
-                'user_id' => $user?->id ?? 'guest',
-                'document_id' => $document->id,
-                'document_type' => $document->type,
-                'document_status' => $document->status,
-                'tutor_user_id' => $document->tutorProfile->user_id,
-            ]);
+        if ($isPublicPassportPhoto) {
+            // Public access - no authentication required
+        } elseif (!$user) {
+            // User not logged in and trying to access private document
+            abort(403, 'Unauthorized access to this document.');
+        } elseif (!$user->isAdmin() && $document->tutorProfile->user_id !== $user->id) {
+            // Logged in but not owner or admin
             abort(403, 'Unauthorized access to this document.');
         }
 
         // Check if file exists
         if (!Storage::disk('public')->exists($document->file_path)) {
-            \Log::error('Document file not found', [
-                'file_path' => $document->file_path,
-                'full_path' => Storage::disk('public')->path($document->file_path),
-            ]);
             abort(404, 'Document file not found.');
         }
 
         // Get file content and mime type
         $file = Storage::disk('public')->get($document->file_path);
         $mimeType = Storage::disk('public')->mimeType($document->file_path);
-
-        \Log::info('Document served successfully', [
-            'document_id' => $document->id,
-            'mime_type' => $mimeType,
-        ]);
 
         // Return file response
         return response($file, 200)
