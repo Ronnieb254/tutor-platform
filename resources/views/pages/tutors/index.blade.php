@@ -156,7 +156,11 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  <div class="tc">
  <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
  @if($passportPhoto && $passportPhoto->file_path)
- <img src="{{ asset('storage/' . $passportPhoto->file_path) }}" alt="{{ $tutor->user->name }}" style="width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;">
+ <img src="{{ str_starts_with($passportPhoto->file_path, 'http') ? $passportPhoto->file_path : asset('storage/' . $passportPhoto->file_path) }}" 
+      alt="{{ $tutor->user->name }}" 
+      style="width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+ <div style="width:58px;height:58px;border-radius:16px;background:{{ $col }};display:none;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;">{{ substr($tutor->user->name,0,1) }}</div>
  @else
  <div style="width:58px;height:58px;border-radius:16px;background:{{ $col }};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;">{{ substr($tutor->user->name,0,1) }}</div>
  @endif
