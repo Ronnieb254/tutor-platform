@@ -134,6 +134,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/tutor/contract/resend', [TutorContractController::class, 'resend'])->name('resend-tutor-contract');
 });
 
+// Document view (public for approved passport photos, secured by controller logic for other docs)
+Route::get('/tutor/documents/{document}/view', [App\Http\Controllers\TutorController::class, 'viewDocument'])->name('tutor.documents.view');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
@@ -303,9 +306,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/bookings/{booking}/refund/first-20min', [App\Http\Controllers\RefundController::class, 'requestFirst20MinRefund'])->name('bookings.refund.first20min');
         Route::post('/bookings/{booking}/refund', [App\Http\Controllers\RefundController::class, 'requestRefund'])->name('bookings.refund.request');
     });
-
-    // Document view (secure) - accessible by tutors (own docs) and admins (all docs)
-    Route::get('/tutor/documents/{document}/view', [App\Http\Controllers\TutorController::class, 'viewDocument'])->name('tutor.documents.view');
 
     // Tutor dashboard & onboarding
     Route::middleware('role:tutor')->group(function () {

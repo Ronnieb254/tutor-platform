@@ -70,17 +70,26 @@ class TutorController extends Controller
         \Log::info('viewDocument called', [
             'document_id' => $document->id,
             'user_id' => auth()->id(),
-            'is_admin' => auth()->user()->isAdmin(),
+            'is_admin' => auth()->user()?->isAdmin(),
             'file_path' => $document->file_path,
         ]);
 
         $user = auth()->user();
         
-        // Authorization: Owner (tutor) or Admin can view
-        if (!$user->isAdmin() && $document->tutorProfile->user_id !== $user->id) {
+        // Authorization: 
+        // 1. Approved passport photos are public (for tutor listings)
+        // 2. Owner (tutor) can view their own documents
+        // 3. Admin can view all documents
+        $isPublicPassportPhoto = ($document->type === 'passport_photo' && $document->status === 'approved');
+        $isOwner = $user && $document->tutorProfile->user_id === $user->id;
+        $isAdmin = $user && $user->isAdmin();
+        
+        if (!$isPublicPassportPhoto && !$isOwner && !$isAdmin) {
             \Log::warning('Unauthorized document access attempt', [
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
                 'document_id' => $document->id,
+                'document_type' => $document->type,
+                'document_status' => $document->status,
                 'tutor_user_id' => $document->tutorProfile->user_id,
             ]);
             abort(403, 'Unauthorized access to this document.');
