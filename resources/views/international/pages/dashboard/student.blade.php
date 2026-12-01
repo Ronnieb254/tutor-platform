@@ -1,225 +1,498 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+@php $pageTitle = 'Student Dashboard — Mwalimu Global'; @endphp
 @include('international.partials.head')
-<title>Student Dashboard — Mwalimu Global</title>
 <style>
-.intl-layout { display:flex; min-height:100vh; }
-.intl-sidebar { width:256px; background:#1A2D3D; flex-shrink:0; display:flex; flex-direction:column; }
-.intl-main { flex:1; min-width:0; background:#F8F9FA; }
-.intl-sidebar-link { display:flex; align-items:center; gap:10px; padding:11px 20px; font-size:14px; font-weight:500; color:rgba(255,255,255,.65); border-radius:10px; margin:2px 10px; transition:all .15s; text-decoration:none; }
-.intl-sidebar-link:hover, .intl-sidebar-link.active { background:rgba(245,158,11,.18); color:#F59E0B; }
-.intl-sidebar-link i { width:16px; text-align:center; }
-@media(max-width:1023px){ .intl-sidebar{ display:none; } .intl-sidebar.open{ display:flex; position:fixed; top:0; left:0; bottom:0; z-index:200; } }
+/* Full-viewport layout */
+html, body { height: 100%; }
+body { background: #F0F2F5; }
+
+.intl-layout { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.intl-sidebar {
+  width: 256px;
+  background: #1A2D3D;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: left .25s;
+  z-index: 50;
+}
+.intl-sb-logo {
+  padding: 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.intl-sb-nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+.intl-sb-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,.58);
+  transition: all .15s; margin-bottom: 2px;
+  cursor: pointer; border: none; background: none;
+  width: 100%; text-align: left; font-family: inherit;
+  text-decoration: none;
+}
+.intl-sb-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+.intl-sb-link.active { background: #F59E0B; color: #1A2D3D; font-weight: 700; }
+.intl-sb-footer {
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+
+/* ── Mobile sidebar overlay ─────────────────────────────── */
+.intl-mob-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.45); z-index: 49;
+}
+@media (max-width: 1023px) {
+  .intl-sidebar {
+    position: fixed; left: -256px; top: 0; bottom: 0;
+  }
+  .intl-sidebar.open { left: 0; }
+  .intl-mob-overlay.show { display: block; }
+  .intl-mob-toggle { display: flex !important; }
+}
+
+/* ── Main ────────────────────────────────────────────────── */
+.intl-main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Topbar */
+.intl-topbar {
+  height: 60px; background: #fff;
+  border-bottom: 1px solid rgba(26,45,61,.1);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 24px; flex-shrink: 0;
+}
+.intl-mob-toggle {
+  display: none; width: 36px; height: 36px;
+  border-radius: 10px; border: 1px solid rgba(26,45,61,.12);
+  background: #fff; align-items: center; justify-content: center;
+  color: rgba(26,45,61,.55); cursor: pointer;
+}
+
+/* Content scroll area */
+.intl-content { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
+
+/* Stat cards */
+.intl-stat {
+  background: #fff; border-radius: 14px;
+  border: 1px solid rgba(26,45,61,.08);
+  padding: 20px;
+}
+.intl-stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.intl-stat-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: rgba(26,45,61,.5); margin-bottom: 4px;
+}
+.intl-stat-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px; font-weight: 700; color: #1A2D3D; line-height: 1;
+}
+
+/* Stats grid */
+.intl-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px; margin-bottom: 20px;
+}
+@media (min-width: 768px) {
+  .intl-stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Table */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: rgba(26,45,61,.5);
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid rgba(26,45,61,.08);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(26,45,61,.05); transition: background .1s; }
+tbody tr:hover { background: #FAFBFC; }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
+
+/* Badge */
+.bdg {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+}
+.bdg-green  { background: #DCFCE7; color: #166534; }
+.bdg-amber  { background: #FEF9C3; color: #854D0E; }
+.bdg-blue   { background: #DBEAFE; color: #1E40AF; }
+.bdg-red    { background: #FEE2E2; color: #991B1B; }
+.bdg-gray   { background: #F3F4F6; color: #6B7280; }
+
+/* Tutor card in wishlist */
+.wishlist-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border-radius: 12px;
+  border: 1px solid rgba(26,45,61,.08);
+  background: #fff; transition: all .2s;
+}
+.wishlist-card:hover {
+  border-color: rgba(245,158,11,.4);
+  box-shadow: 0 4px 16px rgba(26,45,61,.08);
+}
+
+.wishlist-grid {
+  display: grid; grid-template-columns: 1fr; gap: 12px;
+}
+@media (min-width: 640px) { .wishlist-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .wishlist-grid { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 <body>
-<div class="intl-layout" x-data="{ tab: 'overview', sidebarOpen: false }">
 
-  {{-- Sidebar --}}
+<div class="intl-layout" x-data="{ sidebarOpen: false, tab: '{{ request('tab','overview') }}' }">
+
+  {{-- Mobile overlay --}}
+  <div class="intl-mob-overlay" :class="sidebarOpen ? 'show' : ''" @click="sidebarOpen=false"></div>
+
+  {{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SIDEBAR --}}
   <aside class="intl-sidebar" :class="sidebarOpen ? 'open' : ''">
-    <div style="padding:20px 16px 10px;border-bottom:1px solid rgba(255,255,255,.08);">
-      <a href="{{ route('intl.home') }}" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
-        <i class="fa-solid fa-globe" style="color:#F59E0B;font-size:18px;"></i>
-        <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff;">Mwalimu Global</span>
-      </a>
-    </div>
-    <nav style="flex:1;padding:12px 0;overflow-y:auto;">
-      @foreach([
-        ['overview','fa-chart-bar','Overview'],
-        ['bookings','fa-calendar','My Bookings'],
-        ['find','fa-magnifying-glass','Find Tutors'],
-        ['messages','fa-envelope','Messages'],
-        ['settings','fa-gear','Settings'],
-      ] as [$t,$icon,$label])
-        <a href="#" @click.prevent="tab='{{ $t }}';sidebarOpen=false"
-           :class="tab==='{{ $t }}' ? 'active' : ''"
-           class="intl-sidebar-link">
-          <i class="fa-solid {{ $icon }}"></i> {{ $label }}
-        </a>
-      @endforeach
-    </nav>
-    <div style="padding:16px;border-top:1px solid rgba(255,255,255,.08);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-        <img src="{{ $user->avatar_url }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
-        <div style="min-width:0;">
-          <div style="font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $user->name }}</div>
-          <div style="font-size:11px;color:rgba(255,255,255,.4);">Student</div>
-        </div>
+
+    {{-- Logo --}}
+    <div class="intl-sb-logo">
+      <i class="fa-solid fa-globe" style="font-size:22px;color:#F59E0B;flex-shrink:0;"></i>
+      <div>
+        <div style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#fff;line-height:1.2;">Mwalimu Global</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;">Student Portal</div>
       </div>
-      <form method="POST" action="{{ route('logout') }}">@csrf
-        <button type="submit" style="width:100%;padding:9px;border-radius:10px;background:rgba(220,38,38,.15);color:#FCA5A5;border:1px solid rgba(220,38,38,.2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
-          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-        </button>
-      </form>
+    </div>
+
+    {{-- Nav --}}
+    <nav class="intl-sb-nav">
+      <button class="intl-sb-link" :class="tab==='overview' ? 'active' : ''"
+              @click="tab='overview'; sidebarOpen=false">
+        <i class="fa-solid fa-grid-2" style="width:16px;text-align:center;"></i> Overview
+      </button>
+      <button class="intl-sb-link" :class="tab==='bookings' ? 'active' : ''"
+              @click="tab='bookings'; sidebarOpen=false">
+        <i class="fa-solid fa-calendar" style="width:16px;text-align:center;"></i> My Bookings
+        @if(isset($upcomingBookings) && $upcomingBookings->count() > 0)
+          <span style="margin-left:auto;background:#F59E0B;color:#1A2D3D;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;">{{ $upcomingBookings->count() }}</span>
+        @endif
+      </button>
+      <a href="{{ route('intl.tutors.index') }}" class="intl-sb-link">
+        <i class="fa-solid fa-magnifying-glass" style="width:16px;text-align:center;"></i> Find Tutors
+      </a>
+      <button class="intl-sb-link" :class="tab==='messages' ? 'active' : ''"
+              @click="tab='messages'; sidebarOpen=false">
+        <i class="fa-solid fa-comment-dots" style="width:16px;text-align:center;"></i> Messages
+      </button>
+      <button class="intl-sb-link" :class="tab==='settings' ? 'active' : ''"
+              @click="tab='settings'; sidebarOpen=false">
+        <i class="fa-solid fa-gear" style="width:16px;text-align:center;"></i> Settings
+      </button>
+    </nav>
+
+    {{-- Sidebar footer --}}
+    <div class="intl-sb-footer">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:#F59E0B;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Playfair Display',serif;font-weight:700;color:#1A2D3D;font-size:14px;">
+          {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ auth()->user()->name }}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.35);">Student</div>
+        </div>
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" style="width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Sign out">
+            <i class="fa-solid fa-right-from-bracket" style="font-size:12px;"></i>
+          </button>
+        </form>
+      </div>
     </div>
   </aside>
 
-  {{-- Main --}}
+  {{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ MAIN --}}
   <div class="intl-main">
+
     {{-- Topbar --}}
-    <div style="background:#fff;border-bottom:1px solid rgba(26,45,61,.08);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+    <header class="intl-topbar">
       <div style="display:flex;align-items:center;gap:12px;">
-        <button @click="sidebarOpen=!sidebarOpen" class="intl-ham-dash" style="display:none;width:38px;height:38px;border-radius:10px;border:1.5px solid rgba(26,45,61,.1);background:#fff;cursor:pointer;align-items:center;justify-content:center;">
-          <i class="fa-solid fa-bars" style="font-size:14px;color:#1A2D3D;"></i>
+        <button class="intl-mob-toggle" @click="sidebarOpen=!sidebarOpen">
+          <i class="fa-solid fa-bars" style="font-size:14px;"></i>
         </button>
-        <h1 style="font-size:17px;font-weight:700;color:#1A2D3D;" x-text="tab === 'overview' ? 'Overview' : tab.charAt(0).toUpperCase() + tab.slice(1)"></h1>
+        <span style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:700;color:#1A2D3D;"
+              x-text="{ overview:'Student Dashboard', bookings:'My Bookings', messages:'Messages', settings:'Settings' }[tab] || 'Student Dashboard'">
+        </span>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
-        @if($unreadNotifs > 0)
-          <span style="display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:rgba(245,158,11,.12);color:#D97706;font-size:13px;font-weight:600;">
-            <i class="fa-solid fa-bell" style="font-size:11px;"></i> {{ $unreadNotifs }}
-          </span>
-        @endif
-        <span style="font-size:14px;font-weight:500;color:#1A2D3D;">{{ Str::limit($user->name, 20) }}</span>
+        @php $unreadCount = $unreadNotifs ?? 0; @endphp
+        <div style="position:relative;">
+          <button style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(26,45,61,.12);background:#fff;display:flex;align-items:center;justify-content:center;color:rgba(26,45,61,.55);cursor:pointer;" title="Notifications">
+            <i class="fa-solid fa-bell" style="font-size:14px;"></i>
+          </button>
+          @if($unreadCount > 0)
+            <span style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:#F59E0B;border-radius:50%;font-size:9px;font-weight:800;color:#1A2D3D;display:flex;align-items:center;justify-content:center;border:2px solid #F0F2F5;">{{ min($unreadCount, 9) }}</span>
+          @endif
+        </div>
+        <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary" style="font-size:12px;padding:8px 16px;border-radius:10px;">
+          <i class="fa-solid fa-plus" style="font-size:11px;"></i> Book a Tutor
+        </a>
       </div>
-    </div>
+    </header>
 
-    <div style="padding:24px;">
+    {{-- Content area --}}
+    <div class="intl-content">
+
+      {{-- Flash messages --}}
       @if(session('success'))
-        <div class="intl-flash intl-flash-ok"><i class="fa-solid fa-check-circle"></i> {{ session('success') }}</div>
+      <div class="intl-flash intl-flash-ok" style="margin-bottom:16px;">
+        <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
+      </div>
+      @endif
+      @if(session('error'))
+      <div class="intl-flash intl-flash-err" style="margin-bottom:16px;">{{ session('error') }}</div>
       @endif
 
-      {{-- Overview Tab --}}
-      <div x-show="tab === 'overview'">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;">
-          @foreach([
-            ['fa-graduation-cap','#F59E0B','Total Sessions',$totalSessions],
-            ['fa-calendar-check','#10B981','Upcoming',$upcomingBookings->count()],
-            ['fa-dollar-sign','#1A2D3D','Amount Spent','$'.number_format($totalSpent/100,2)],
-            ['fa-envelope','#6366F1','Unread Msgs',$unreadMessages],
-          ] as [$icon,$color,$label,$val])
-            <div class="intl-card" style="padding:20px;">
-              <div style="width:40px;height:40px;border-radius:10px;background:{{ $color }}1a;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
-                <i class="fa-solid {{ $icon }}" style="color:{{ $color }};font-size:16px;"></i>
-              </div>
-              <div style="font-size:11px;font-weight:600;color:rgba(26,45,61,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">{{ $label }}</div>
-              <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#1A2D3D;">{{ $val }}</div>
+      {{-- ══════════════════════════════════════ OVERVIEW TAB --}}
+      <div x-show="tab==='overview'">
+
+        <div style="margin-bottom:20px;">
+          <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:700;color:#1A2D3D;">
+            Hello, {{ explode(' ', auth()->user()->name)[0] }} 👋
+          </h2>
+          <p style="font-size:14px;color:rgba(26,45,61,.5);margin-top:4px;">{{ now()->format('l, F j, Y') }}</p>
+        </div>
+
+        {{-- Stat cards --}}
+        <div class="intl-stats-grid">
+          <div class="intl-stat">
+            <div class="intl-stat-icon" style="background:rgba(245,158,11,.12);">
+              <i class="fa-solid fa-calendar-check" style="color:#F59E0B;font-size:18px;"></i>
             </div>
+            <div class="intl-stat-label">Total Sessions</div>
+            <div class="intl-stat-value">{{ $totalSessions ?? 0 }}</div>
+          </div>
+          <div class="intl-stat">
+            <div class="intl-stat-icon" style="background:rgba(16,185,129,.1);">
+              <i class="fa-solid fa-clock" style="color:#10B981;font-size:18px;"></i>
+            </div>
+            <div class="intl-stat-label">Upcoming</div>
+            <div class="intl-stat-value">{{ isset($upcomingBookings) ? $upcomingBookings->count() : 0 }}</div>
+          </div>
+          <div class="intl-stat">
+            <div class="intl-stat-icon" style="background:rgba(26,45,61,.08);">
+              <i class="fa-solid fa-dollar-sign" style="color:#1A2D3D;font-size:18px;"></i>
+            </div>
+            <div class="intl-stat-label">Amount Spent</div>
+            <div class="intl-stat-value" style="font-size:20px;">${{ number_format($totalSpent ?? 0, 2) }}</div>
+          </div>
+          <div class="intl-stat">
+            <div class="intl-stat-icon" style="background:rgba(59,130,246,.1);">
+              <i class="fa-solid fa-comment-dots" style="color:#3B82F6;font-size:18px;"></i>
+            </div>
+            <div class="intl-stat-label">Unread Messages</div>
+            <div class="intl-stat-value">{{ $unreadMessages ?? 0 }}</div>
+          </div>
+        </div>
+
+        {{-- Upcoming Bookings --}}
+        @if(isset($upcomingBookings) && $upcomingBookings->count())
+        <div class="intl-card" style="margin-bottom:20px;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(26,45,61,.08);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#1A2D3D;">Upcoming Sessions</span>
+            <button @click="tab='bookings'" class="intl-btn intl-btn-secondary" style="font-size:12px;padding:6px 14px;border-radius:8px;">View All</button>
+          </div>
+          @foreach($upcomingBookings->take(5) as $b)
+          <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(26,45,61,.05);">
+            <div style="width:44px;height:44px;border-radius:12px;background:#F59E0B;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;color:#1A2D3D;font-size:16px;flex-shrink:0;">
+              {{ strtoupper(substr($b->tutor->name ?? 'T', 0, 1)) }}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:14px;color:#1A2D3D;">{{ $b->tutor->name ?? '—' }}</div>
+              <div style="font-size:12px;color:rgba(26,45,61,.5);">{{ $b->subject?->name ?? 'General' }} · {{ $b->duration_minutes ?? 60 }}min</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-weight:600;font-size:13px;color:#1A2D3D;">{{ $b->scheduled_at->format('M d') }}</div>
+              <div style="font-size:12px;color:rgba(26,45,61,.45);">{{ $b->scheduled_at->format('H:i') }}</div>
+            </div>
+            @php $bsc = ['pending'=>'bdg-amber','confirmed'=>'bdg-blue','completed'=>'bdg-green','cancelled'=>'bdg-gray'][$b->status] ?? 'bdg-gray'; @endphp
+            <span class="bdg {{ $bsc }}">{{ ucfirst($b->status) }}</span>
+            @if(method_exists($b, 'canJoin') && $b->canJoin())
+              <a href="{{ route('bookings.show', $b->uuid) }}" class="intl-btn intl-btn-primary" style="font-size:12px;padding:6px 14px;border-radius:8px;">Join</a>
+            @endif
+          </div>
           @endforeach
         </div>
-
-        <div class="intl-card" style="padding:24px;margin-bottom:20px;">
-          <h2 style="font-size:16px;font-weight:700;color:#1A2D3D;margin-bottom:16px;">Upcoming Bookings</h2>
-          @if($upcomingBookings->isEmpty())
-            <p style="color:rgba(26,45,61,.5);font-size:14px;">No upcoming sessions.</p>
-          @else
-            <div style="overflow-x:auto;">
-              <table style="width:100%;border-collapse:collapse;">
-                <thead>
-                  <tr>
-                    @foreach(['Tutor','Subject','Date & Time','Duration','Status'] as $h)
-                      <th style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(26,45,61,.5);padding:9px 12px;text-align:left;border-bottom:1.5px solid rgba(26,45,61,.08);white-space:nowrap;">{{ $h }}</th>
-                    @endforeach
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach($upcomingBookings as $booking)
-                    <tr style="border-bottom:1px solid rgba(26,45,61,.05);">
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;">{{ $booking->tutor->user->name ?? '—' }}</td>
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;">{{ $booking->subject->name ?? '—' }}</td>
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;white-space:nowrap;">{{ $booking->scheduled_at->format('M j, Y g:i A') }}</td>
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;">{{ $booking->duration_minutes }} min</td>
-                      <td style="padding:12px;">
-                        <span style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:{{ $booking->status === 'confirmed' ? 'rgba(16,185,129,.12)' : 'rgba(245,158,11,.12)' }};color:{{ $booking->status === 'confirmed' ? '#059669' : '#D97706' }};">{{ ucfirst($booking->status) }}</span>
-                      </td>
-                    </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </div>
-          @endif
+        @else
+        <div class="intl-card" style="text-align:center;padding:48px;margin-bottom:20px;">
+          <i class="fa-solid fa-calendar-xmark" style="font-size:40px;color:rgba(26,45,61,.2);display:block;margin-bottom:12px;"></i>
+          <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:19px;color:#1A2D3D;margin-bottom:8px;">No upcoming sessions</h3>
+          <p style="font-size:14px;color:rgba(26,45,61,.5);margin-bottom:20px;">Book a session with an international tutor to get started.</p>
+          <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary">Find a Tutor</a>
         </div>
+        @endif
 
-        @if($wishlist->isNotEmpty())
-          <div class="intl-card" style="padding:24px;">
-            <h2 style="font-size:16px;font-weight:700;color:#1A2D3D;margin-bottom:16px;">Saved Tutors</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;">
-              @foreach($wishlist as $saved)
-                <div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(26,45,61,.08);">
-                  <img src="{{ $saved->user->avatar_url }}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
-                  <div style="min-width:0;">
-                    <div style="font-size:13px;font-weight:600;color:#1A2D3D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $saved->user->name }}</div>
-                    <a href="{{ route('tutors.show', $saved->id) }}" style="font-size:12px;color:#F59E0B;font-weight:600;">Book Again</a>
-                  </div>
-                </div>
-              @endforeach
-            </div>
+        {{-- Saved Tutors --}}
+        @if(isset($wishlist) && count($wishlist) > 0)
+        <div class="intl-card" style="padding:20px;">
+          <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#1A2D3D;">Saved Tutors ❤️</span>
           </div>
+          <div class="wishlist-grid">
+            @foreach($wishlist as $wt)
+            <div class="wishlist-card">
+              <div style="width:48px;height:48px;border-radius:50%;background:#1A2D3D;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#F59E0B;">{{ strtoupper(substr($wt->user->name ?? 'T',0,1)) }}</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;font-size:14px;color:#1A2D3D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $wt->user->name ?? '—' }}</div>
+                <div style="font-size:12px;color:rgba(26,45,61,.5);">${{ number_format($wt->hourly_rate ?? 0, 0) }}/hr</div>
+              </div>
+              <a href="{{ route('intl.tutors.show', $wt->id) }}" class="intl-btn intl-btn-primary" style="font-size:11px;padding:6px 12px;border-radius:8px;">Book Again</a>
+            </div>
+            @endforeach
+          </div>
+        </div>
         @endif
       </div>
 
-      {{-- Bookings Tab --}}
-      <div x-show="tab === 'bookings'" x-cloak>
-        <div class="intl-card" style="padding:24px;">
-          <h2 style="font-size:16px;font-weight:700;color:#1A2D3D;margin-bottom:16px;">Past Bookings</h2>
-          @if($pastBookings->isEmpty())
-            <p style="color:rgba(26,45,61,.5);font-size:14px;">No past bookings yet.</p>
-          @else
-            <div style="overflow-x:auto;">
-              <table style="width:100%;border-collapse:collapse;">
-                <thead>
-                  <tr>
-                    @foreach(['Tutor','Subject','Date','Status','Action'] as $h)
-                      <th style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(26,45,61,.5);padding:9px 12px;text-align:left;border-bottom:1.5px solid rgba(26,45,61,.08);">{{ $h }}</th>
-                    @endforeach
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach($pastBookings as $booking)
-                    <tr style="border-bottom:1px solid rgba(26,45,61,.05);">
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;">{{ $booking->tutor->user->name ?? '—' }}</td>
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;">{{ $booking->subject->name ?? '—' }}</td>
-                      <td style="padding:12px;font-size:13.5px;color:#1A2D3D;white-space:nowrap;">{{ $booking->scheduled_at->format('M j, Y') }}</td>
-                      <td style="padding:12px;">
-                        <span style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(26,45,61,.07);color:rgba(26,45,61,.65);">{{ ucfirst($booking->status) }}</span>
-                      </td>
-                      <td style="padding:12px;">
-                        @if($booking->status === 'completed' && !$booking->review)
-                          <a href="{{ route('bookings.show', $booking->uuid) }}" style="font-size:12px;color:#F59E0B;font-weight:600;">Leave Review</a>
-                        @endif
-                      </td>
-                    </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </div>
-          @endif
+      {{-- ══════════════════════════════════════ MY BOOKINGS TAB --}}
+      <div x-show="tab==='bookings'" x-cloak>
+        <div style="margin-bottom:16px;display:flex;justify-content:flex-end;">
+          <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary" style="font-size:13px;padding:9px 20px;">
+            <i class="fa-solid fa-plus"></i> Book New Session
+          </a>
+        </div>
+
+        {{-- Upcoming --}}
+        <div class="intl-card" style="margin-bottom:20px;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(26,45,61,.08);">
+            <span style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#1A2D3D;">Upcoming Sessions</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr>
+                <th>Tutor</th><th>Subject</th><th>Date &amp; Time</th><th>Duration</th><th>Status</th><th></th>
+              </tr></thead>
+              <tbody>
+                @forelse(isset($upcomingBookings) ? $upcomingBookings : [] as $b)
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:34px;height:34px;border-radius:50%;background:#F59E0B;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1A2D3D;font-size:12px;flex-shrink:0;">
+                        {{ strtoupper(substr($b->tutor->name ?? 'T',0,1)) }}
+                      </div>
+                      <span style="font-weight:600;font-size:13.5px;">{{ $b->tutor->name ?? '—' }}</span>
+                    </div>
+                  </td>
+                  <td style="color:rgba(26,45,61,.55);">{{ $b->subject?->name ?? 'General' }}</td>
+                  <td style="white-space:nowrap;font-size:13px;">{{ $b->scheduled_at->format('M d, Y H:i') }}</td>
+                  <td>{{ $b->duration_minutes ?? 60 }}min</td>
+                  <td>
+                    @php $bsc = ['pending'=>'bdg-amber','confirmed'=>'bdg-blue','completed'=>'bdg-green','cancelled'=>'bdg-gray'][$b->status] ?? 'bdg-gray'; @endphp
+                    <span class="bdg {{ $bsc }}">{{ ucfirst($b->status) }}</span>
+                  </td>
+                  <td><a href="{{ route('bookings.show', $b->uuid) }}" class="intl-btn intl-btn-secondary" style="font-size:12px;padding:6px 12px;border-radius:8px;">View</a></td>
+                </tr>
+                @empty
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:rgba(26,45,61,.4);">No upcoming sessions.</td></tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {{-- Past --}}
+        <div class="intl-card" style="overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid rgba(26,45,61,.08);">
+            <span style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;color:#1A2D3D;">Past Sessions</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr>
+                <th>Tutor</th><th>Subject</th><th>Date</th><th>Duration</th><th>Status</th><th>Review</th><th></th>
+              </tr></thead>
+              <tbody>
+                @forelse(isset($pastBookings) ? $pastBookings : [] as $b)
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:34px;height:34px;border-radius:50%;background:#1A2D3D;display:flex;align-items:center;justify-content:center;font-weight:700;color:#F59E0B;font-size:12px;flex-shrink:0;">
+                        {{ strtoupper(substr($b->tutor->name ?? 'T',0,1)) }}
+                      </div>
+                      <span style="font-weight:600;font-size:13.5px;">{{ $b->tutor->name ?? '—' }}</span>
+                    </div>
+                  </td>
+                  <td style="color:rgba(26,45,61,.55);">{{ $b->subject?->name ?? 'General' }}</td>
+                  <td style="white-space:nowrap;font-size:13px;">{{ $b->scheduled_at->format('M d, Y') }}</td>
+                  <td>{{ $b->duration_minutes ?? 60 }}min</td>
+                  <td>
+                    @php $bsc2 = ['pending'=>'bdg-amber','confirmed'=>'bdg-blue','completed'=>'bdg-green','cancelled'=>'bdg-red','no_show'=>'bdg-gray'][$b->status] ?? 'bdg-gray'; @endphp
+                    <span class="bdg {{ $bsc2 }}">{{ ucfirst(str_replace('_',' ',$b->status)) }}</span>
+                  </td>
+                  <td>
+                    @if($b->status === 'completed' && !$b->review)
+                      <a href="{{ route('bookings.show', $b->uuid) }}" style="font-size:12px;color:#F59E0B;font-weight:600;">Leave Review</a>
+                    @elseif($b->review)
+                      <span style="color:#10B981;font-size:12px;">★ Reviewed</span>
+                    @else
+                      <span style="color:rgba(26,45,61,.3);font-size:12px;">—</span>
+                    @endif
+                  </td>
+                  <td><a href="{{ route('bookings.show', $b->uuid) }}" class="intl-btn intl-btn-secondary" style="font-size:12px;padding:6px 12px;border-radius:8px;">View</a></td>
+                </tr>
+                @empty
+                <tr><td colspan="7" style="text-align:center;padding:32px;color:rgba(26,45,61,.4);">No past sessions yet.</td></tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      {{-- Find Tutors Tab --}}
-      <div x-show="tab === 'find'" x-cloak>
-        <div class="intl-card" style="padding:32px;text-align:center;">
-          <i class="fa-solid fa-magnifying-glass" style="font-size:36px;color:rgba(26,45,61,.2);margin-bottom:16px;"></i>
-          <h3 style="font-size:18px;font-weight:700;color:#1A2D3D;margin-bottom:8px;">Find International Tutors</h3>
-          <p style="color:rgba(26,45,61,.55);margin-bottom:20px;">Browse our full directory of international curriculum specialists.</p>
-          <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary">Browse Tutors</a>
+      {{-- ══════════════════════════════════════ MESSAGES TAB --}}
+      <div x-show="tab==='messages'" x-cloak>
+        <div class="intl-card" style="padding:48px;text-align:center;">
+          <i class="fa-solid fa-comment-dots" style="font-size:40px;color:#F59E0B;display:block;margin-bottom:16px;"></i>
+          <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#1A2D3D;margin-bottom:8px;">Your Messages</h3>
+          <p style="font-size:14px;color:rgba(26,45,61,.55);margin-bottom:20px;">
+            Visit your messages at
+            <a href="{{ route('messages.index') }}" style="color:#F59E0B;font-weight:600;">
+              Messages <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+            </a>
+          </p>
+          <a href="{{ route('messages.index') }}" class="intl-btn intl-btn-primary">Open Messages</a>
         </div>
       </div>
 
-      {{-- Messages Tab --}}
-      <div x-show="tab === 'messages'" x-cloak>
-        <div class="intl-card" style="padding:32px;text-align:center;">
-          <i class="fa-solid fa-envelope" style="font-size:36px;color:rgba(26,45,61,.2);margin-bottom:16px;"></i>
-          <h3 style="font-size:18px;font-weight:700;color:#1A2D3D;margin-bottom:8px;">Messages</h3>
-          <a href="{{ route('inbox.index') }}" class="intl-btn intl-btn-navy">Open Inbox</a>
+      {{-- ══════════════════════════════════════ SETTINGS TAB --}}
+      <div x-show="tab==='settings'" x-cloak>
+        <div class="intl-card" style="padding:28px;max-width:560px;">
+          <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#1A2D3D;margin-bottom:20px;">Profile</h3>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(26,45,61,.5);margin-bottom:4px;">Name</div>
+            <div style="font-size:15px;font-weight:600;color:#1A2D3D;">{{ auth()->user()->name }}</div>
+          </div>
+          <div style="margin-bottom:20px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(26,45,61,.5);margin-bottom:4px;">Email</div>
+            <div style="font-size:15px;color:rgba(26,45,61,.7);">{{ auth()->user()->email }}</div>
+          </div>
+          <a href="{{ route('profile.edit') }}" class="intl-btn intl-btn-primary" style="font-size:13px;padding:9px 20px;">
+            <i class="fa-solid fa-pen"></i> Edit Profile
+          </a>
         </div>
       </div>
 
-      {{-- Settings Tab --}}
-      <div x-show="tab === 'settings'" x-cloak>
-        <div class="intl-card" style="padding:32px;text-align:center;">
-          <i class="fa-solid fa-gear" style="font-size:36px;color:rgba(26,45,61,.2);margin-bottom:16px;"></i>
-          <h3 style="font-size:18px;font-weight:700;color:#1A2D3D;margin-bottom:8px;">Account Settings</h3>
-          <a href="{{ route('dashboard') }}" class="intl-btn intl-btn-navy">Manage Settings</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<style>
-@media(max-width:1023px){ .intl-ham-dash{ display:flex !important; } }
-</style>
+    </div>{{-- /intl-content --}}
+  </div>{{-- /intl-main --}}
+</div>{{-- /intl-layout --}}
+
 </body>
 </html>

@@ -1,151 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+@php $pageTitle = 'Mwalimu Global — World-class tutors for international curricula'; @endphp
 @include('international.partials.head')
-<title>Mwalimu Global — World-class Tutors for International Curricula</title>
+<style>
+/* Hero */
+.intl-hero { background: linear-gradient(135deg,#1A2D3D,#243d52); padding: 100px 0 72px; position: relative; overflow: hidden; }
+.intl-hero::before { content:''; position:absolute; top:-120px; right:-120px; width:600px; height:600px; background:rgba(245,158,11,.07); border-radius:50%; pointer-events:none; }
+
+/* Stats bar */
+.stats-bar { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; border-top:1px solid rgba(255,255,255,.1); padding-top:36px; margin-top:48px; }
+.stat-item { text-align:center; }
+.stat-num  { font-family:'Playfair Display',Georgia,serif; font-size:30px; font-weight:800; color:#fff; line-height:1; }
+.stat-lbl  { font-size:12px; color:rgba(255,255,255,.45); margin-top:4px; }
+
+/* Section */
+.intl-section { padding: 80px 0; }
+.intl-section-heading { font-family:'Playfair Display',Georgia,serif; font-size:clamp(28px,4vw,40px); color:#1A2D3D; margin-bottom:10px; }
+.intl-section-sub { font-size:16px; color:rgba(26,45,61,.55); margin-bottom:40px; }
+
+/* Exam board grid */
+.board-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+@media(min-width:640px)  { .board-grid { grid-template-columns:repeat(2,1fr); } }
+@media(min-width:1024px) { .board-grid { grid-template-columns:repeat(4,1fr); } }
+
+/* Subjects pills */
+.subject-pill { display:inline-flex; align-items:center; padding:9px 20px; border-radius:999px; background:#1A2D3D; color:#fff; font-size:14px; font-weight:600; cursor:pointer; border:none; font-family:inherit; text-decoration:none; transition:background .15s, color .15s; margin:5px; }
+.subject-pill:hover { background:#F59E0B; color:#1A2D3D; }
+
+/* Tutors grid */
+.tutors-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+@media(min-width:640px)  { .tutors-grid { grid-template-columns:repeat(2,1fr); } }
+@media(min-width:1024px) { .tutors-grid { grid-template-columns:repeat(3,1fr); } }
+
+/* Steps */
+.steps-row { display:grid; grid-template-columns:1fr; gap:24px; }
+@media(min-width:768px) { .steps-row { grid-template-columns:repeat(3,1fr); } }
+
+/* Pulse animation */
+@keyframes intl-pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:.5; transform:scale(1.15); }
+}
+</style>
 </head>
 <body>
 @include('international.partials.nav')
-<main>
-  <section style="background:linear-gradient(135deg,#1A2D3D,#243d52);padding:96px 0 72px;">
-    <div class="intl-container" style="text-align:center;">
-      <h1 style="font-size:clamp(32px,5vw,56px);color:#fff;margin-bottom:16px;">World-class tutors for<br>international curricula.</h1>
-      <p style="font-size:18px;color:rgba(255,255,255,.65);max-width:560px;margin:0 auto 36px;">Expert one-on-one tutoring for Cambridge, IB, Edexcel, and more.</p>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary" style="padding:14px 32px;font-size:16px;">
-          <i class="fa-solid fa-magnifying-glass"></i> Find a Tutor
-        </a>
-        <a href="{{ route('intl.how-it-works') }}" class="intl-btn intl-btn-secondary" style="padding:14px 32px;font-size:16px;color:#fff;border-color:rgba(255,255,255,.4);">
-          How It Works
-        </a>
+
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ HERO --}}
+<section class="intl-hero">
+  <div class="intl-container" style="position:relative;z-index:1;text-align:center;">
+
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.18);color:#F59E0B;padding:6px 18px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:24px;letter-spacing:.04em;">
+      <i class="fa-solid fa-globe"></i> Cambridge · IB · Edexcel · SAT/ACT
+    </div>
+
+    <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(36px,6vw,68px);color:#fff;line-height:1.1;margin-bottom:20px;max-width:860px;margin-left:auto;margin-right:auto;">
+      World-class tutors for <span style="color:#F59E0B;">international</span> curricula.
+    </h1>
+
+    <p style="font-size:18px;color:rgba(255,255,255,.65);max-width:580px;margin:0 auto 36px;line-height:1.8;">
+      Mwalimu Global connects students and families with expert tutors for Cambridge IGCSE, IB Diploma, Edexcel, and American exams — anywhere in the world.
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+      <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary" style="font-size:15px;padding:14px 36px;">
+        <i class="fa-solid fa-magnifying-glass"></i> Find a Tutor
+      </a>
+      <a href="{{ route('intl.how-it-works') }}" class="intl-btn intl-btn-secondary" style="color:#fff;border-color:rgba(255,255,255,.35);font-size:15px;padding:14px 36px;">
+        <i class="fa-solid fa-circle-info"></i> How It Works
+      </a>
+    </div>
+
+    {{-- Stats bar --}}
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num">{{ $tutorCount }}</div>
+        <div class="stat-lbl">Expert Tutors</div>
       </div>
-      <div style="display:flex;gap:40px;justify-content:center;margin-top:48px;flex-wrap:wrap;">
-        <div style="text-align:center;">
-          <div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#F59E0B;">{{ number_format($tutorCount) }}+</div>
-          <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;">Verified Tutors</div>
-        </div>
-        <div style="text-align:center;">
-          <div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#F59E0B;">{{ number_format($sessionCount) }}+</div>
-          <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;">Sessions Completed</div>
-        </div>
-        <div style="text-align:center;">
-          <div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#F59E0B;">{{ number_format($avgRating, 1) }}★</div>
-          <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;">Average Rating</div>
-        </div>
+      <div class="stat-item">
+        <div class="stat-num">{{ $sessionCount }}</div>
+        <div class="stat-lbl">Sessions Completed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">{{ number_format($avgRating, 1) }}★</div>
+        <div class="stat-lbl">Average Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4</div>
+        <div class="stat-lbl">Exam Boards</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section style="padding:72px 0;">
-    <div class="intl-container">
-      <h2 style="text-align:center;font-size:clamp(24px,3.5vw,36px);color:#1A2D3D;margin-bottom:8px;">Exam Boards We Cover</h2>
-      <p style="text-align:center;color:rgba(26,45,61,.6);margin-bottom:40px;">Expert tutors for every international curriculum</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
-        @foreach([
-          ['cambridge','fa-graduation-cap','#0066B3','Cambridge IGCSE','O-Level & A-Level curriculum','IGCSE · A Level · AS Level'],
-          ['ib-diploma','fa-globe','#009EDB','IB Diploma','International Baccalaureate programme','HL · SL · Theory of Knowledge'],
-          ['edexcel','fa-book-open','#D4181E','Edexcel A Level','Pearson international qualification','AS Level · A Level · GCSE'],
-          ['sat-act','fa-star','#F59E0B','SAT/ACT Prep','US university admissions tests','SAT · ACT · Subject Tests'],
-        ] as [$slug, $icon, $color, $name, $desc, $tags])
-          <div class="intl-card" style="padding:28px;transition:transform .2s,box-shadow .2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(26,45,61,.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
-            <div style="width:48px;height:48px;border-radius:12px;background:{{ $color }}1a;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-              <i class="fa-solid {{ $icon }}" style="font-size:20px;color:{{ $color }};"></i>
-            </div>
-            <h3 style="font-size:18px;font-weight:700;color:#1A2D3D;margin-bottom:6px;">{{ $name }}</h3>
-            <p style="font-size:13px;color:rgba(26,45,61,.6);margin-bottom:14px;">{{ $desc }}</p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;">
-              @foreach(explode(' · ', $tags) as $tag)
-                <span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(26,45,61,.06);color:rgba(26,45,61,.7);">{{ $tag }}</span>
-              @endforeach
-            </div>
-            <a href="{{ route('intl.tutors.index') }}?exam_board={{ $slug }}" class="intl-btn intl-btn-navy" style="font-size:13px;padding:9px 18px;">Browse Tutors</a>
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ EXAM BOARDS --}}
+<section class="intl-section" id="exam-boards">
+  <div class="intl-container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <h2 class="intl-section-heading">Supported Exam Boards</h2>
+      <p class="intl-section-sub">Specialised tutors for every major international curriculum</p>
+    </div>
+
+    <div class="board-grid">
+      @php
+      $boards = [
+        ['cambridge', 'fa-graduation-cap', '#1D4F8C', 'rgba(29,79,140,.1)', 'Cambridge IGCSE',
+          'Expert guidance for Cambridge O Level and IGCSE examinations across all core subjects.',
+          ['Grades 9–11', 'O Level', 'IGCSE']],
+        ['ib-diploma', 'fa-globe', '#003D7A', 'rgba(0,61,122,.1)', 'IB Diploma',
+          'Specialised support for Internal Assessments, Extended Essays, and Theory of Knowledge.',
+          ['Diploma Programme', 'MYP', 'PYP']],
+        ['edexcel', 'fa-book-open', '#D97706', 'rgba(217,119,6,.1)', 'Edexcel A Level',
+          'Thorough A Level and GCSE preparation with experienced UK-curriculum educators.',
+          ['A Level', 'GCSE', 'BTEC']],
+        ['sat-act', 'fa-pencil', '#1E40AF', 'rgba(30,64,175,.1)', 'SAT / ACT Prep',
+          'Targeted test preparation for US university admissions with proven strategies.',
+          ['SAT', 'ACT', 'AP Exams']],
+      ];
+      @endphp
+
+      @foreach($boards as [$slug, $icon, $color, $bgColor, $name, $desc, $tags])
+      <div class="intl-card" style="padding:28px;transition:transform .2s,box-shadow .2s;cursor:default;"
+           onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 16px 40px rgba(26,45,61,.12)'"
+           onmouseout="this.style.transform='translateY(0)';this.style.boxShadow=''">
+        <div style="width:52px;height:52px;border-radius:14px;background:{{ $bgColor }};display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <i class="fa-solid {{ $icon }}" style="font-size:22px;color:{{ $color }};"></i>
+        </div>
+        <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:#1A2D3D;margin-bottom:8px;">{{ $name }}</h3>
+        <p style="font-size:14px;color:rgba(26,45,61,.6);line-height:1.75;margin-bottom:16px;">{{ $desc }}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;">
+          @foreach($tags as $tag)
+          <span style="background:{{ $bgColor }};color:{{ $color }};font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;">{{ $tag }}</span>
+          @endforeach
+        </div>
+        <a href="{{ route('intl.tutors.index') }}?exam_board={{ $slug }}"
+           class="intl-btn intl-btn-navy" style="font-size:13px;padding:9px 20px;">
+          Browse Tutors <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+        </a>
+      </div>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SUBJECTS --}}
+<section style="padding:64px 0;background:rgba(26,45,61,.03);">
+  <div class="intl-container">
+    <div style="text-align:center;margin-bottom:36px;">
+      <h2 class="intl-section-heading">Popular Subjects</h2>
+      <p class="intl-section-sub">Browse by subject to find the perfect match</p>
+    </div>
+    <div style="text-align:center;">
+      @php
+      $subjects = ['Mathematics','Physics','Chemistry','Biology','English Language','Business Studies','Economics','Computer Science','History','Geography','French'];
+      @endphp
+      @foreach($subjects as $subject)
+      <a href="{{ route('intl.tutors.index') }}?subject={{ urlencode($subject) }}"
+         class="subject-pill">{{ $subject }}</a>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ FEATURED TUTORS --}}
+<section class="intl-section">
+  <div class="intl-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:36px;">
+      <div>
+        <h2 class="intl-section-heading" style="margin-bottom:4px;">Featured Tutors</h2>
+        <p style="font-size:15px;color:rgba(26,45,61,.55);">Handpicked educators with proven results</p>
+      </div>
+      <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-secondary">
+        View All Tutors <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+      </a>
+    </div>
+
+    <div class="tutors-grid">
+      @forelse($featuredTutors as $tutor)
+      @php
+        $isOnline = $tutor->is_online && $tutor->online_until && $tutor->online_until > now();
+        $doc = $tutor->documents->first();
+      @endphp
+      <div class="intl-card" style="padding:24px;transition:transform .2s,box-shadow .2s;"
+           onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 14px 36px rgba(26,45,61,.12)'"
+           onmouseout="this.style.transform='translateY(0)';this.style.boxShadow=''">
+        {{-- Avatar --}}
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div style="position:relative;flex-shrink:0;">
+            @if($doc)
+              <img src="{{ asset('storage/'.$doc->file_path) }}" alt="{{ $tutor->user->name }}"
+                   style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid {{ $isOnline ? '#10B981' : '#e5e7eb' }};">
+            @else
+              <div style="width:72px;height:72px;border-radius:50%;background:#1A2D3D;display:flex;align-items:center;justify-content:center;border:3px solid {{ $isOnline ? '#10B981' : '#e5e7eb' }};">
+                <i class="fa-solid fa-user" style="color:#F59E0B;font-size:28px;"></i>
+              </div>
+            @endif
+            @if($isOnline)
+              <span style="position:absolute;bottom:3px;right:3px;width:14px;height:14px;background:#10B981;border-radius:50%;border:2px solid #fff;animation:intl-pulse 2s infinite;"></span>
+            @endif
           </div>
-        @endforeach
-      </div>
-    </div>
-  </section>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+              <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:700;color:#1A2D3D;">{{ $tutor->user->name }}</h3>
+              @if($isOnline)
+                <span style="background:rgba(16,185,129,.12);color:#059669;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;">● Online</span>
+              @endif
+            </div>
+            <div style="font-size:13px;color:rgba(26,45,61,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              {{ $tutor->subjects->pluck('name')->join(', ') ?: 'General Tutor' }}
+            </div>
+          </div>
+        </div>
 
-  <section style="padding:72px 0;background:#f1f5f9;">
-    <div class="intl-container">
-      <h2 style="text-align:center;font-size:clamp(24px,3.5vw,36px);color:#1A2D3D;margin-bottom:32px;">Browse by Subject</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        @foreach(['Mathematics','Physics','Chemistry','Biology','English Language','Business Studies','Economics','Computer Science','History','Geography','French'] as $subject)
-          <a href="{{ route('intl.tutors.index') }}?subject={{ urlencode($subject) }}"
-             style="padding:10px 20px;border-radius:999px;background:#1A2D3D;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .15s;"
-             onmouseover="this.style.background='#F59E0B';this.style.color='#1A2D3D'" onmouseout="this.style.background='#1A2D3D';this.style.color='#fff'">
-            {{ $subject }}
+        {{-- Rating & Rate --}}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="font-size:14px;color:#1A2D3D;font-weight:600;">
+            <span style="color:#F59E0B;">★</span> {{ number_format($tutor->rating_avg ?? 0, 1) }}
+          </div>
+          <div style="font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;color:#F59E0B;">
+            ${{ number_format($tutor->hourly_rate ?? 0, 0) }}<span style="font-family:'Inter',sans-serif;font-size:13px;font-weight:400;color:rgba(26,45,61,.5);">/hr</span>
+          </div>
+        </div>
+
+        {{-- Action buttons --}}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="{{ route('intl.tutors.show', $tutor->id) }}" class="intl-btn intl-btn-secondary" style="flex:1;font-size:13px;padding:9px 16px;">
+            View Profile
           </a>
-        @endforeach
+          <a href="{{ route('tutors.show', $tutor->id) }}" class="intl-btn intl-btn-primary" style="flex:1;font-size:13px;padding:9px 16px;">
+            Book Now
+          </a>
+        </div>
       </div>
+      @empty
+      <div style="grid-column:1/-1;text-align:center;padding:64px;color:rgba(26,45,61,.45);">
+        <i class="fa-solid fa-user-graduate" style="font-size:40px;margin-bottom:12px;display:block;"></i>
+        No featured tutors yet. <a href="{{ route('intl.tutors.index') }}" style="color:#F59E0B;font-weight:600;">Browse all tutors</a>
+      </div>
+      @endforelse
     </div>
-  </section>
+  </div>
+</section>
 
-  @if($featuredTutors->isNotEmpty())
-  <section style="padding:72px 0;">
-    <div class="intl-container">
-      <h2 style="text-align:center;font-size:clamp(24px,3.5vw,36px);color:#1A2D3D;margin-bottom:8px;">Featured Tutors</h2>
-      <p style="text-align:center;color:rgba(26,45,61,.6);margin-bottom:40px;">Top-rated international curriculum specialists</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
-        @foreach($featuredTutors as $tutor)
-          <div class="intl-card" style="padding:24px;transition:transform .2s,box-shadow .2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(26,45,61,.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
-              <div style="position:relative;flex-shrink:0;">
-                <img src="{{ $tutor->user->avatar_url }}" alt="{{ $tutor->user->name }}"
-                     style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
-                @if($tutor->is_online && $tutor->online_until && $tutor->online_until > now())
-                  <span style="position:absolute;bottom:2px;right:2px;width:12px;height:12px;background:#10B981;border-radius:50%;border:2px solid #fff;"></span>
-                @endif
-              </div>
-              <div>
-                <h3 style="font-size:16px;font-weight:700;color:#1A2D3D;margin-bottom:2px;">{{ $tutor->user->name }}</h3>
-                <p style="font-size:12px;color:rgba(26,45,61,.55);">{{ $tutor->subjects->pluck('name')->take(3)->implode(', ') }}</p>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <span style="color:#F59E0B;font-size:14px;font-weight:600;">
-                @for($i=1;$i<=5;$i++)
-                  <i class="fa-{{ $i <= round($tutor->rating_avg ?? 0) ? 'solid' : 'regular' }} fa-star" style="font-size:12px;"></i>
-                @endfor
-                {{ number_format($tutor->rating_avg ?? 0, 1) }}
-              </span>
-              <span style="font-size:16px;font-weight:700;color:#1A2D3D;">${{ number_format($tutor->hourly_rate ?? 0, 0) }}/hr</span>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <a href="{{ route('intl.tutors.show', $tutor->id) }}" class="intl-btn intl-btn-secondary" style="flex:1;font-size:13px;padding:9px 12px;">View Profile</a>
-              <a href="{{ route('tutors.show', $tutor->id) }}" class="intl-btn intl-btn-primary" style="flex:1;font-size:13px;padding:9px 12px;">Book Now</a>
-            </div>
-          </div>
-        @endforeach
-      </div>
-      <div style="text-align:center;margin-top:36px;">
-        <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-navy" style="padding:14px 32px;font-size:15px;">View All Tutors</a>
-      </div>
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ HOW IT WORKS (brief) --}}
+<section style="padding:80px 0;background:rgba(26,45,61,.03);">
+  <div class="intl-container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <h2 class="intl-section-heading">How It Works</h2>
+      <p class="intl-section-sub">Three steps to your first international session</p>
     </div>
-  </section>
-  @endif
 
-  <section style="padding:72px 0;background:#f1f5f9;">
-    <div class="intl-container">
-      <h2 style="text-align:center;font-size:clamp(24px,3.5vw,36px);color:#1A2D3D;margin-bottom:48px;">How It Works</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;">
-        @foreach([
-          ['1','fa-search','Search & Filter','Find tutors by subject, curriculum, rating, and availability.'],
-          ['2','fa-credit-card','Book a Session','Choose your duration and pay securely online.'],
-          ['3','fa-video','Learn Live','Join a Jitsi-powered 1-on-1 video session from anywhere.'],
-        ] as [$num, $icon, $title, $desc])
-          <div style="text-align:center;padding:28px;">
-            <div style="width:56px;height:56px;border-radius:50%;background:#F59E0B;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#1A2D3D;">{{ $num }}</div>
-            <h3 style="font-size:18px;font-weight:700;color:#1A2D3D;margin-bottom:8px;">{{ $title }}</h3>
-            <p style="font-size:14px;color:rgba(26,45,61,.6);line-height:1.6;">{{ $desc }}</p>
-          </div>
-        @endforeach
+    <div class="steps-row">
+      @php
+      $steps = [
+        ['1','fa-magnifying-glass','Search & Filter','Browse tutors by subject, exam board, rating, and price. Filter by availability and "Online Now" to get instant help.'],
+        ['2','fa-calendar-check','Book a Session','Choose your session duration, pick a time, and pay securely in USD via Paystack. No hidden fees.'],
+        ['3','fa-video','Learn Live','Join your private Jitsi video session from anywhere. 1-on-1 with your expert tutor.'],
+      ];
+      @endphp
+      @foreach($steps as [$num, $icon, $title, $desc])
+      <div style="text-align:center;padding:32px 24px;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#F59E0B;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative;">
+          <i class="fa-solid {{ $icon }}" style="font-size:24px;color:#1A2D3D;"></i>
+          <span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;background:#1A2D3D;border-radius:50%;font-size:11px;font-weight:800;color:#F59E0B;display:flex;align-items:center;justify-content:center;">{{ $num }}</span>
+        </div>
+        <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:#1A2D3D;margin-bottom:10px;">{{ $title }}</h3>
+        <p style="font-size:14px;color:rgba(26,45,61,.6);line-height:1.75;">{{ $desc }}</p>
       </div>
-      <div style="text-align:center;margin-top:32px;">
-        <a href="{{ route('intl.how-it-works') }}" class="intl-btn intl-btn-navy">Learn More</a>
-      </div>
+      @endforeach
     </div>
-  </section>
-</main>
+
+    <div style="text-align:center;margin-top:12px;">
+      <a href="{{ route('intl.how-it-works') }}" class="intl-btn intl-btn-navy">
+        <i class="fa-solid fa-circle-info"></i> See Full Guide
+      </a>
+    </div>
+  </div>
+</section>
+
+{{-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SOCIAL PROOF --}}
+<section style="padding:80px 0;background:linear-gradient(135deg,#1A2D3D,#243d52);">
+  <div class="intl-container" style="text-align:center;">
+    <i class="fa-solid fa-quote-left" style="font-size:36px;color:rgba(245,158,11,.3);display:block;margin-bottom:20px;"></i>
+    <p style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3vw,30px);color:#fff;max-width:800px;margin:0 auto 20px;line-height:1.5;">
+      "My daughter went from a C to an A* in Cambridge IGCSE Mathematics in just 8 weeks. The tutor was exceptional."
+    </p>
+    <p style="font-size:14px;color:rgba(255,255,255,.45);margin-bottom:36px;">— Parent of a student, Dubai</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:28px 0;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:36px;">
+      @foreach(['Cambridge IGCSE','IB Diploma','Edexcel A Level','SAT/ACT'] as $board)
+      <div style="text-align:center;">
+        <i class="fa-solid fa-check-circle" style="color:#F59E0B;margin-right:6px;"></i>
+        <span style="color:rgba(255,255,255,.75);font-size:14px;font-weight:600;">{{ $board }}</span>
+      </div>
+      @endforeach
+    </div>
+
+    <a href="{{ route('intl.tutors.index') }}" class="intl-btn intl-btn-primary" style="font-size:16px;padding:15px 40px;">
+      <i class="fa-solid fa-magnifying-glass"></i> Find Your Tutor
+    </a>
+  </div>
+</section>
+
 @include('international.partials.footer')
 </body>
 </html>
