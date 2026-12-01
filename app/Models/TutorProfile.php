@@ -15,6 +15,7 @@ class TutorProfile extends Model
         'languages', 'country', 'city', 'is_approved', 'approved_at',
         'rating_avg', 'total_reviews', 'total_sessions',
         'video_intro', 'certificates', 'subscription_plan', 'subscription_expires_at',
+        'is_online', 'online_until', 'missed_requests_count', 'last_online_at',
     ];
 
     protected function casts(): array
@@ -23,7 +24,10 @@ class TutorProfile extends Model
             'languages'               => 'array',
             'certificates'            => 'array',
             'is_approved'             => 'boolean',
+            'is_online'               => 'boolean',
             'approved_at'             => 'datetime',
+            'online_until'            => 'datetime',
+            'last_online_at'          => 'datetime',
             'subscription_expires_at' => 'datetime',
             'hourly_rate'             => 'decimal:2',
             'rating_avg'              => 'decimal:2',

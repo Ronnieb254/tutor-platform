@@ -21,6 +21,7 @@ select.f-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg x
 .dp-min{font-size:11px;font-weight:700;color:var(--ink);}
 .dp-price{font-size:10px;color:var(--muted);}
 .filter-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(10,100,188,.1);color:var(--trust-blue);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
 </style>
 </head>
 <body>
@@ -61,6 +62,14 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  <div class="badge badge-white" style="margin-bottom:16px;"><i class="fa-solid fa-scroll"></i> TSC-Registered Tutors Only</div>
  <h1 style="font-size:clamp(30px,5vw,52px);color:#fff;margin-bottom:12px;">Find your perfect tutor</h1>
  <p style="font-size:14px;color:rgba(255,255,255,.6);max-width:460px;">Personalised Learning, Proven Teaching Expertise, Affordable Prices.</p>
+ {{-- Available Now tab --}}
+ @php $onlineCount = \App\Models\TutorProfile::where('is_online',true)->where('online_until','>',now())->count(); @endphp
+ @if($onlineCount > 0)
+ <div style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);padding:8px 16px;border-radius:999px;">
+     <span style="width:8px;height:8px;background:#10B981;border-radius:50%;display:inline-block;animation:blink 1.5s infinite;"></span>
+     <span style="font-size:13px;font-weight:700;color:#10B981;">{{ $onlineCount }} tutor{{ $onlineCount > 1 ? 's' : '' }} available right now</span>
+ </div>
+ @endif
  </div>
  </div>
 
@@ -153,80 +162,91 @@ $sessionNames=[20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive'];
  @foreach($tutors as $tutor)
  @php 
  $col=$colors[($tutor->id-1)%count($colors)];
- // Passport photo is now eager-loaded via documents relationship
  $passportPhoto = $tutor->documents->first();
+ $isOnline = $tutor->is_online && $tutor->online_until && $tutor->online_until > now();
  @endphp
- <div class="tc">
- <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
+ <div class="tc" style="{{ $isOnline ? 'border-color:rgba(16,185,129,.35);box-shadow:0 0 0 1px rgba(16,185,129,.15);' : '' }}">
+ <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:10px;">
+ {{-- Avatar with online dot --}}
+ <div style="position:relative;flex-shrink:0;">
  @if($passportPhoto && $passportPhoto->file_path)
  <img src="{{ route('tutor.documents.view', $passportPhoto->id) }}" 
       alt="{{ $tutor->user->name }}" 
-      style="width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;"
+      style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;"
       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
- <div style="width:58px;height:58px;border-radius:16px;background:{{ $col }};display:none;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;">{{ substr($tutor->user->name,0,1) }}</div>
+ <div style="width:56px;height:56px;border-radius:50%;background:{{ $col }};display:none;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;">{{ substr($tutor->user->name,0,1) }}</div>
  @else
- <div style="width:58px;height:58px;border-radius:16px;background:{{ $col }};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;">{{ substr($tutor->user->name,0,1) }}</div>
+ <div style="width:56px;height:56px;border-radius:50%;background:{{ $col }};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;">{{ substr($tutor->user->name,0,1) }}</div>
  @endif
+ @if($isOnline)
+ <span style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;background:#10B981;border-radius:50%;border:2.5px solid #fff;display:block;"></span>
+ @endif
+ </div>
+
+ {{-- Info --}}
  <div style="flex:1;min-width:0;">
- <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
- <div>
- <!-- <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);">{{ $tutor->user->name }}</div> -->
- <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);">
+ {{-- Name --}}
+ <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:4px;">
  {{ implode(' ', array_slice(explode(' ', trim($tutor->user->name)), 0, 2)) }}
-</div>
- <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
- <span style="font-size:11px;font-weight:600;color:var(--mint);"><i class="fa-solid fa-scroll"></i> TSC Verified</span>
- <!-- <span style="color:var(--muted);font-size:11px;"> {{ $tutor->experience_years }}yr exp</span> -->
+ </div>
+ {{-- Verified + Available Now --}}
+ <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+ <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#D97706;background:#FEF3C7;padding:2px 8px;border-radius:999px;border:1px solid #FDE68A;">
+     <i class="fa-solid fa-scroll" style="font-size:9px;"></i> TSC Verified
+ </span>
+ @if($isOnline)
+ <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#10B981;">
+     <span style="width:7px;height:7px;background:#10B981;border-radius:50%;display:inline-block;animation:blink 1.5s infinite;flex-shrink:0;"></span> Available now
+ </span>
+ @endif
+ </div>
+ {{-- Rating + Reviews + Sessions --}}
+ <div style="display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:var(--muted);">
+ <i class="fa-solid fa-star" style="color:#EEBE15;font-size:12px;"></i>
+ <span style="font-weight:700;color:var(--ink);">{{ number_format($tutor->rating_avg,1) }}</span>
+ <span>({{ $tutor->total_reviews }} reviews · {{ $tutor->total_sessions }} lessons)</span>
  </div>
  </div>
- <!-- <div style="text-align:right;flex-shrink:0;">
- <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--ink);">KSh {{ number_format($tutor->hourly_rate) }}</div>
- <div style="font-size:11px;color:var(--muted);">/hr</div>
- </div> -->
  </div>
- <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+
+ {{-- Bio / specialisation --}}
+ @if($tutor->bio)
+ <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;">{{ $tutor->bio }}</p>
+ @endif
+
+ {{-- Subjects --}}
+ <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;">
  @foreach($tutor->subjects->take(3) as $s)
  <span class="badge badge-v" style="font-size:10px;">{{ $s->name }}</span>
  @endforeach
  @if($tutor->subjects->count()>3)<span class="badge badge-dark" style="font-size:10px;">+{{ $tutor->subjects->count()-3 }}</span>@endif
- {{-- Curriculum badges --}}
- @foreach($tutor->approvedCurricula->take(2) as $curr)
- <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;
- {{ $curr->track==='kenyan' ? '' : '' }}">
- {{ $curr->track==='kenyan' ? '' : '' }} {{ $curr->name }}
- </span>
- @endforeach
  </div>
- <div style="display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted);">
- <span style="color:var(--gold);font-weight:700;"><i class="fa-solid fa-star"></i> {{ number_format($tutor->rating_avg,1) }}</span>
- <span>({{ $tutor->total_reviews }})</span>
- <span></span><span>{{ $tutor->total_sessions }} sessions</span>
- <!-- @if($tutor->city)<span></span><span><i class="fa-solid fa-location-dot"></i> {{ $tutor->city }}</span>@endif -->
- </div>
- </div>
- </div>
- @if($tutor->bio)
- <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ $tutor->bio }}</p>
+
+ {{-- Bottom row: time hint + buttons --}}
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--hair);padding-top:10px;">
+ <div style="font-size:12px;color:var(--muted);">
+ @if($isOnline)
+ <i class="fa-regular fa-clock"></i> Today, {{ now()->addMinutes(5)->format('g:i A') }}
+ @else
+ <i class="fa-solid fa-chalkboard-user"></i> {{ $tutor->total_sessions }} sessions
  @endif
- <!-- <div class="dur-pills">
- @foreach([20=>['Quick Help',300],40=>['Guided Practice',500],60=>['Deep Dive',700]] as $mins=>[$name,$price])
- @php
- $isFreeForUser = false;
- @endphp
- <div class="dp" title="{{ $name }}">
- <div class="dp-min">{{ $mins }}m</div>
- <div style="font-size:9px;font-weight:700;margin:1px 0;line-height:1.2;color:var(--trust-blue)">{{ $name }}</div>
- <div class="dp-price">KSh {{ $price }}</div>
  </div>
- @endforeach
- </div> -->
- <div style="display:flex;gap:8px;">
- <a href="{{ route('tutors.show', $tutor->id) }}" class="btn btn-v btn-sm" style="flex:1;justify-content:center;"><i class="fa-solid fa-circle-check"></i> View & Book</a>
+ <div style="display:flex;gap:7px;align-items:center;">
+ @if($isOnline)
+ <a href="{{ route('tutors.show', $tutor->id) }}#book" class="btn btn-sm btn-v" style="padding:6px 16px;">Book now</a>
+ @else
+ <a href="{{ route('tutors.show', $tutor->id) }}" class="btn btn-sm btn-v" style="padding:6px 16px;">View & Book</a>
+ @endif
  @auth
- <a href="{{ route('tutors.show', $tutor->id) }}" class="btn btn-sm" style="background:#F4F6F4;color:var(--muted);border:none;" title="Save tutor">
- <i class="fa-solid fa-heart"></i>
- </a>
+ @php $isSaved = auth()->user()->wishlist()->where('tutor_profiles.id', $tutor->id)->exists(); @endphp
+ <form method="POST" action="{{ route('tutors.save', $tutor->id) }}" style="display:inline;">
+     @csrf
+     <button type="submit" title="{{ $isSaved ? 'Saved' : 'Save tutor' }}" style="width:34px;height:34px;border-radius:9px;border:1.5px solid {{ $isSaved ? '#E8522A' : 'var(--hair)' }};background:{{ $isSaved ? '#FEE2E2' : '#fff' }};cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;">
+         {{ $isSaved ? '❤️' : '🤍' }}
+     </button>
+ </form>
  @endauth
+ </div>
  </div>
  </div>
  @endforeach

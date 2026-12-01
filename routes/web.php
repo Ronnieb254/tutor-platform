@@ -501,3 +501,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/clinic/payment-pending', [App\Http\Controllers\ClinicBookingController::class, 'paymentPending'])
         ->name('clinic.payment-pending');
 });
+
+
+// ─── Real-Time Booking Routes ────────────────────────────────────────────────
+require __DIR__.'/real-time-booking-routes.php';
+
+// ─── Tutor Save / Wishlist ────────────────────────────────────────────────────
+Route::middleware('auth')->post('/tutors/{tutorProfile}/save', function (\App\Models\TutorProfile $tutorProfile) {
+    $user = auth()->user();
+    // wishlist() is a belongsToMany - use sync/toggle
+    if ($user->wishlist()->where('tutor_profile_id', $tutorProfile->id)->exists()) {
+        $user->wishlist()->detach($tutorProfile->id);
+    } else {
+        $user->wishlist()->attach($tutorProfile->id);
+    }
+    return back();
+})->name('tutors.save');

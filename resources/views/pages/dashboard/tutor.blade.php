@@ -530,6 +530,148 @@ $activeTab = request('tab','overview');
 
 {{-- ----------------------- OVERVIEW TAB ----------------------- --}}
 <div x-show="tab==='overview'" x-cloak>
+
+    {{-- ONLINE/OFFLINE TOGGLE - Like Uber Driver Mode --}}
+    <div class="card" style="margin-bottom:24px;padding:20px;background:linear-gradient(135deg,#111C16 0%,#15281F 100%);border:none;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(10,100,188,.15);border-radius:50%;"></div>
+        
+        @if(!$profile || !$profile->is_online || !$profile->online_until || $profile->online_until < now())
+            {{-- OFFLINE STATE --}}
+            <div style="position:relative;z-index:1;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-power-off" style="font-size:22px;color:rgba(255,255,255,.5);"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-family:'Fraunces',serif;font-size:19px;font-weight:700;color:#fff;margin:0;">You're Offline</h3>
+                        <p style="font-size:13px;color:rgba(255,255,255,.5);margin:0;">Go online to receive instant booking requests</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('tutor.go-online') }}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                    @csrf
+                    <div style="flex:1;min-width:200px;">
+                        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.4);margin-bottom:6px;display:block;">How long will you be available?</label>
+                        <select name="duration" required style="width:100%;height:44px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:500;font-family:inherit;outline:none;">
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="180">3 hours</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" style="height:44px;padding:0 24px;background:#10B981;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(16,185,129,.3);">
+                        <i class="fa-solid fa-circle-check"></i> Go Online
+                    </button>
+                </form>
+            </div>
+        @else
+            {{-- ONLINE STATE --}}
+            <div style="position:relative;z-index:1;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        <div style="width:48px;height:48px;border-radius:12px;background:rgba(16,185,129,.2);display:flex;align-items:center;justify-content:center;position:relative;">
+                            <span style="position:absolute;top:4px;right:4px;width:10px;height:10px;background:#10B981;border-radius:50%;border:2px solid rgba(16,185,129,.3);animation:pulse 2s infinite;"></span>
+                            <i class="fa-solid fa-broadcast-tower" style="font-size:20px;color:#10B981;"></i>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                                <h3 style="font-family:'Fraunces',serif;font-size:19px;font-weight:700;color:#fff;margin:0;">You're Online</h3>
+                                <span class="bdg-mint" style="background:rgba(16,185,129,.2);color:#10B981;font-size:11px;padding:3px 10px;">
+                                    <i class="fa-solid fa-circle" style="font-size:7px;"></i> LIVE
+                                </span>
+                            </div>
+                            <p style="font-size:13px;color:rgba(255,255,255,.65);margin:0;" id="online-time-remaining">
+                                Online until <strong>{{ $profile->online_until->format('H:i') }}</strong> 
+                                (<span id="minutes-left">{{ now()->diffInMinutes($profile->online_until) }}</span> min left)
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" onclick="extendOnlineTime()" class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Extend +30min
+                        </button>
+                        <form method="POST" action="{{ route('tutor.go-offline') }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-sm" style="background:rgba(232,82,42,.2);color:#E8522A;border:1px solid rgba(232,82,42,.3);">
+                                <i class="fa-solid fa-power-off"></i> Go Offline
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+        select option { background: #15281F; color: #fff; }
+    </style>
+
+    <script>
+        // Check for extension prompt every 30 seconds
+        @if($profile && $profile->is_online && $profile->online_until)
+        setInterval(checkExtensionNeeded, 30000);
+        
+        function checkExtensionNeeded() {
+            fetch('{{ route("tutor.check-extension") }}')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.needs_prompt) {
+                        showExtensionModal(data.minutes_remaining);
+                    }
+                    updateTimeRemaining(data.minutes_remaining);
+                });
+        }
+        
+        function updateTimeRemaining(minutes) {
+            const elem = document.getElementById('minutes-left');
+            if (elem) elem.textContent = Math.max(0, minutes);
+        }
+        
+        function showExtensionModal(minutesLeft) {
+            document.getElementById('ext-minutes-left').textContent = minutesLeft;
+            document.getElementById('extension-modal').style.display = 'flex';
+        }
+        
+        function closeExtensionModal() {
+            document.getElementById('extension-modal').style.display = 'none';
+            // Go offline
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ route("tutor.go-offline") }}';
+            form.innerHTML = '@csrf';
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        function confirmExtension() {
+            extendOnlineTime();
+            document.getElementById('extension-modal').style.display = 'none';
+        }
+        @endif
+        
+        function extendOnlineTime() {
+            fetch('{{ route("tutor.extend-online") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ additional_minutes: 30 })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+
     @php
     $wallet = $user->wallet;
     $thisMonth = $wallet?->transactions()->where('type','credit')->whereMonth('created_at',now()->month)->sum('amount') ?? 0;
@@ -1635,6 +1777,23 @@ $activeTab = request('tab','overview');
 
     </div>{{-- end content --}}
 </div>{{-- end main --}}
+{{-- Extension Prompt Modal --}}
+<div id="extension-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:20px;padding:32px;max-width:400px;margin:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+        <div style="text-align:center;margin-bottom:24px;">
+            <div style="width:64px;height:64px;border-radius:16px;background:rgba(238,190,21,.1);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-clock" style="font-size:28px;color:#EEBE15;"></i>
+            </div>
+            <h3 style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--ink);margin:0 0 8px;">Still Available?</h3>
+            <p style="font-size:14px;color:var(--muted);margin:0;">You have <strong id="ext-minutes-left">5</strong> minutes left.<br>Extend your availability?</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button onclick="closeExtensionModal()" class="btn btn-o" style="flex:1;">No, Go Offline</button>
+            <button onclick="confirmExtension()" class="btn btn-mint" style="flex:1;">Yes, +30 Minutes</button>
+        </div>
+    </div>
+</div>
+
 </div>{{-- end layout --}}
 
 @livewireScripts
