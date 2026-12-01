@@ -517,3 +517,17 @@ Route::middleware('auth')->post('/tutors/{tutorProfile}/save', function (\App\Mo
     }
     return back();
 })->name('tutors.save');
+
+// ─── International Curriculum ─────────────────────────────────────────────────
+Route::prefix('intl')->name('intl.')->group(function () {
+    Route::get('/', [App\Http\Controllers\International\HomeController::class, 'index'])->name('home');
+    Route::get('/tutors', [App\Http\Controllers\International\HomeController::class, 'tutors'])->name('tutors.index');
+    Route::get('/tutors/{id}', [App\Http\Controllers\International\HomeController::class, 'tutorProfile'])->name('tutors.show')->where('id', '[0-9]+');
+    Route::get('/how-it-works', fn() => view('international.pages.how-it-works'))->name('how-it-works');
+});
+
+Route::middleware('auth')->prefix('intl')->name('intl.')->group(function () {
+    Route::get('/dashboard/student', [App\Http\Controllers\International\DashboardController::class, 'student'])->name('dashboard.student');
+    Route::get('/dashboard/tutor', [App\Http\Controllers\International\DashboardController::class, 'tutor'])->name('dashboard.tutor');
+    Route::patch('/tutor/rate', [App\Http\Controllers\International\DashboardController::class, 'updateRate'])->name('tutor.rate.update');
+});
