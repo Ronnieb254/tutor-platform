@@ -3,7 +3,7 @@
 <head>
 @include('partials.head')
 <title>Examiner's Clinic - Mwalimu</title>
-<meta name="description" content="Learn directly from Kenya's national examiners and markers. Group sessions per paper Past Paper 1 (PP1), Past Paper 2 (PP2), Past Paper 3 (PP3). KSh 1,000 per session. Max 30 students per session.">
+<meta name="description" content="Learn directly from Kenya's national examiners and markers. Group sessions per papers: Paper 1 (PP1), Paper 2 (PP2), Paper 3 (PP3). KSh 1,000 per session. Max 30 students per session.">
 </head>
 <body>
 @include('partials.nav')
@@ -23,7 +23,7 @@
  Learn from the experts who <span style="color:#EEBE15;">set and mark the exams.</span>
  </h1>
  <p style="font-size:17px;color:rgba(255,255,255,.65);max-width:560px;margin-bottom:28px;line-height:1.85;">
- Most revision resources focus on <em style="font-style:italic;">what</em> to study. The Examiner's Clinic focuses on <strong style="color:#fff;">how to interpret and answer questions</strong> - delivered by national examiners and markers, structured per paper, paper Past Paper 1 (PP1), Past Paper 2 (PP2), Past Paper 3 (PP3) as it applies.
+ Most revision resources focus on <em style="font-style:italic;">what</em> to study. The Examiner's Clinic focuses on <strong style="color:#fff;">how to interpret and answer questions</strong> - delivered by national examiners and markers, structured per paper,  Paper 1 (PP1), Paper 2 (PP2), Paper 3 (PP3) as it applies.
  </p>
  @else
  <h1 style="font-family:'Fraunces',serif;font-size:clamp(34px,5vw,58px);color:#fff;margin-bottom:16px;line-height:1.1;">
