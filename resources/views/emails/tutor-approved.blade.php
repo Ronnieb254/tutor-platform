@@ -47,7 +47,7 @@
  </div>
 
  <div style="text-align:center;margin:28px 0;">
- <a href="{{ url('/dashboard/tutor') }}"
+ <a href="{{ url('/dashboard') }}"
  style="display:inline-block;padding:14px 36px;background:#0A64BC;color:#fff;font-size:15px;font-weight:700;text-decoration:none;border-radius:999px;">
  Go to My Dashboard
  </a>

@@ -31,7 +31,7 @@ class TutorApproved extends Notification implements ShouldQueue
             ->line('• Complete your bio so students know what to expect')
             ->line('• Students can now find and book you directly')
             ->line('• You\'ll be notified by email when a booking is made')
-            ->action('Go to My Dashboard', url('/dashboard/tutor'))
+            ->action('Go to My Dashboard', url('/dashboard'))
             ->line('If you have any questions, contact us at support@ovaldesk.co.ke.')
             ->salutation("Best regards,\nThe Mwalimu Team\nOval Desk Ventures");
     }

@@ -549,7 +549,7 @@ php artisan config:clear && php artisan route:clear && php artisan view:clear
 # GET /intl/tutors/1                  → tutor profile (replace 1 with real intl tutor ID)
 # GET /intl/how-it-works              → how it works page
 # GET /intl/dashboard/student         → (auth as student) student dashboard, navy sidebar
-# GET /intl/dashboard/tutor           → (auth as tutor) tutor dashboard, navy sidebar,
+# GET /intl/dashboard           → (auth as tutor) tutor dashboard, navy sidebar,
 #                                       Go Online widget, Rate form
 # PATCH /intl/tutor/rate              → (from tutor dashboard form) updates hourly_rate,
 #                                       redirects back with success flash

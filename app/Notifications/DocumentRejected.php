@@ -31,7 +31,7 @@ class DocumentRejected extends Notification implements ShouldQueue
             ->line("Your **{$docLabel}** was rejected by our verification team.")
             ->line("**Reason:** {$this->reason}")
             ->line('Please log in to your dashboard, go to **My Documents**, and re-upload a clear, valid copy.')
-            ->action('Re-upload Documents', url('/dashboard/tutor?tab=documents'))
+            ->action('Re-upload Documents', url('/dashboard?tab=documents'))
             ->line('If you have questions, contact us at support@ovaldesk.co.ke');
     }
 
