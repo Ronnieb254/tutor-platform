@@ -13,8 +13,24 @@ class RegisterController extends Controller
 {
     public function __construct(protected OtpService $otp) {}
 
-    public function show()
+    public function show(Request $request)
     {
+        $fromParam = $request->query('from');
+        $refererPath = parse_url($request->headers->get('referer', ''), PHP_URL_PATH) ?? '';
+        $sessionSkin = $request->session()->get('auth_skin');
+
+        $isIntl = $fromParam === 'intl'
+               || ($fromParam === null && $sessionSkin === 'intl' && str_starts_with($refererPath, '/intl'));
+
+        if ($fromParam === 'kenyan' || ($fromParam === null && !str_starts_with($refererPath, '/intl'))) {
+            $request->session()->forget('auth_skin');
+        }
+
+        if ($isIntl) {
+            $request->session()->put('auth_skin', 'intl');
+            return view('auth.international.register');
+        }
+
         return view('auth.register');
     }
 

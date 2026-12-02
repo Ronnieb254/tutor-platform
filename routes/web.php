@@ -524,6 +524,13 @@ Route::prefix('intl')->name('intl.')->group(function () {
     Route::get('/tutors', [App\Http\Controllers\International\HomeController::class, 'tutors'])->name('tutors.index');
     Route::get('/tutors/{id}', [App\Http\Controllers\International\HomeController::class, 'tutorProfile'])->name('tutors.show')->where('id', '[0-9]+');
     Route::get('/how-it-works', fn() => view('international.pages.how-it-works'))->name('how-it-works');
+    // Library — forces international track via query override
+    Route::get('/library', [App\Http\Controllers\International\LibraryController::class, 'index'])->name('library.index');
+    Route::get('/library/{slug}', [App\Http\Controllers\International\LibraryController::class, 'show'])->name('library.show');
+});
+
+Route::middleware('auth')->prefix('intl')->name('intl.')->group(function () {
+    Route::get('/library/{slug}/download', [App\Http\Controllers\International\LibraryController::class, 'download'])->name('library.download');
 });
 
 Route::middleware('auth')->prefix('intl')->name('intl.')->group(function () {

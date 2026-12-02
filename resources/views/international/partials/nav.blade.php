@@ -16,6 +16,7 @@
         @foreach([
           ['intl.home',          'fa-house',            'Home'],
           ['intl.tutors.index',  'fa-magnifying-glass', 'Find Tutors'],
+          ['intl.library.index', 'fa-book-open',        'Library'],
           ['intl.how-it-works',  'fa-circle-info',      'How It Works'],
         ] as [$route, $icon, $label])
           @php $active = $cr === $route; @endphp
@@ -96,10 +97,10 @@
           </div>
         @else
           {{-- Guest CTAs (desktop) --}}
-          <a href="{{ route('login') }}" class="intl-signin"
+          <a href="{{ route('login', ['from' => 'intl']) }}" class="intl-signin"
              style="display:none;font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:999px;color:#fff;border:1.5px solid rgba(255,255,255,.3);text-decoration:none;white-space:nowrap;transition:background .15s;"
              onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">Sign In</a>
-          <a href="{{ route('register') }}" class="intl-getstarted"
+          <a href="{{ route('register', ['from' => 'intl']) }}" class="intl-getstarted"
              style="display:none;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;background:#F59E0B;color:#1A2D3D;font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .15s;"
              onmouseover="this.style.background='#D97706'" onmouseout="this.style.background='#F59E0B'">
             <i class="fa-solid fa-user" style="font-size:12px;"></i> Get Started
@@ -130,6 +131,7 @@
         @foreach([
           ['intl.home',         'fa-house',            'Home'],
           ['intl.tutors.index', 'fa-magnifying-glass', 'Find Tutors'],
+          ['intl.library.index','fa-book-open',        'Library'],
           ['intl.how-it-works', 'fa-circle-info',      'How It Works'],
         ] as [$route, $icon, $label])
           @php $active = $cr === $route; @endphp
@@ -161,11 +163,11 @@
           </form>
         @else
           <div style="display:flex;gap:10px;padding:16px 8px 0;">
-            <a href="{{ route('login') }}" @click="open=false"
+            <a href="{{ route('login', ['from' => 'intl']) }}" @click="open=false"
                style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);color:#fff;font-size:14px;font-weight:600;text-decoration:none;">
               Sign In
             </a>
-            <a href="{{ route('register') }}" @click="open=false"
+            <a href="{{ route('register', ['from' => 'intl']) }}" @click="open=false"
                style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-radius:12px;background:#F59E0B;color:#1A2D3D;font-size:14px;font-weight:700;text-decoration:none;">
               <i class="fa-solid fa-user"></i> Get Started
             </a>

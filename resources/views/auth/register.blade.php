@@ -1,646 +1,361 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8">
- <link rel="icon" type="image/svg+xml" href="/favicon.svg">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <meta name="csrf-token" content="{{ csrf_token() }}">
- <title>Register - Mwalimu</title>
- <link rel="preconnect" href="https://fonts.googleapis.com">
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
- <style>
-:root{
- --ink:#15281F;
- --cream:#FBF5E6;
- --trust-blue:#0A64BC;
- --coral:#E8522A;
- --mint:#10B981;
- --muted:rgba(21,40,31,.55);
- --hair:rgba(21,40,31,.1);
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Create Account — Mwalimu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --ink:   #15281F;
+    --cream: #FBF5E6;
+    --blue:  #0A64BC;
+    --coral: #E8522A;
+    --mint:  #10B981;
+    --muted: rgba(21,40,31,.55);
+    --hair:  rgba(21,40,31,.1);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; font-family:'DM Sans',sans-serif; color:var(--ink); }
+
+.auth-wrap { display:flex; min-height:100vh; }
+
+/* Left panel */
+.brand-panel {
+    flex:1;
+    background:linear-gradient(160deg,var(--ink) 0%,#0a1a10 60%,#1a3a2a 100%);
+    padding:60px 56px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    position:relative; overflow:hidden;
+}
+.brand-panel::before {
+    content:''; position:absolute; top:-160px; right:-160px;
+    width:480px; height:480px;
+    background:radial-gradient(circle,rgba(16,185,129,.18) 0%,transparent 68%);
+    border-radius:50%; pointer-events:none;
+}
+.brand-panel::after {
+    content:''; position:absolute; bottom:-200px; left:-120px;
+    width:440px; height:440px;
+    background:radial-gradient(circle,rgba(10,100,188,.12) 0%,transparent 70%);
+    border-radius:50%; pointer-events:none;
 }
 
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);}
+.brand-logo { position:relative; z-index:2; }
+.brand-logo a { display:inline-flex; align-items:center; gap:12px; text-decoration:none; }
+.brand-logo img { height:48px; width:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,.4)); }
+.brand-tagline { margin-top:10px; font-size:14px; color:rgba(255,255,255,.45); font-weight:500; }
 
-/* Layout */
-.register-container{
- display:flex;
- min-height:100vh;
- background:linear-gradient(135deg,#F2F5F2 0%,#E8F0E8 100%);
+.brand-middle { position:relative; z-index:2; }
+.brand-headline {
+    font-family:'Fraunces',serif; font-size:36px; font-weight:800; line-height:1.2;
+    color:#fff; margin-bottom:14px;
 }
+.brand-headline em { color:var(--mint); font-style:normal; }
+.brand-sub { font-size:15px; color:rgba(255,255,255,.5); line-height:1.7; max-width:360px; }
 
-/* Left Panel - Branding */
-.brand-panel{
- flex:1;
- background:linear-gradient(135deg,var(--ink) 0%,#0A1410 100%);
- padding:60px;
- display:flex;
- flex-direction:column;
- justify-content:space-between;
- position:relative;
- overflow:hidden;
+.brand-steps { display:flex; flex-direction:column; gap:20px; margin-top:36px; }
+.step { display:flex; gap:16px; align-items:flex-start; }
+.step-num {
+    width:34px; height:34px; flex-shrink:0; border-radius:50%;
+    background:var(--mint); display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; color:var(--ink);
 }
+.step-content h4 { font-size:14px; font-weight:600; color:#fff; margin-bottom:3px; }
+.step-content p  { font-size:13px; color:rgba(255,255,255,.45); line-height:1.5; }
 
-.brand-panel::before{
- content:'';
- position:absolute;
- top:-200px;
- right:-200px;
- width:500px;
- height:500px;
- background:radial-gradient(circle,rgba(16,185,129,.15) 0%,transparent 70%);
- border-radius:50%;
+.brand-footer { position:relative; z-index:2; font-size:12px; color:rgba(255,255,255,.28); }
+
+/* Right panel */
+.form-panel {
+    flex:1; display:flex; align-items:center; justify-content:center;
+    padding:40px; background:linear-gradient(135deg,#F2F5F2 0%,#E8F0E8 100%); overflow-y:auto;
 }
+.form-container { width:100%; max-width:460px; padding:20px 0; }
 
-.brand-panel::after{
- content:'';
- position:absolute;
- bottom:-200px;
- left:-200px;
- width:500px;
- height:500px;
- background:radial-gradient(circle,rgba(10,100,188,.12) 0%,transparent 70%);
- border-radius:50%;
+.form-header { margin-bottom:28px; text-align:center; }
+.form-header h2 { font-family:'Fraunces',serif; font-size:34px; font-weight:800; color:var(--ink); margin-bottom:8px; }
+.form-header p  { font-size:15px; color:var(--muted); }
+
+.form-group { margin-bottom:18px; }
+.form-label { display:block; font-size:14px; font-weight:600; color:var(--ink); margin-bottom:8px; }
+
+.input-wrap { position:relative; }
+.input-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+.input-icon svg { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; }
+
+.form-input, .form-select {
+    width:100%; padding:14px 16px 14px 48px;
+    border:2px solid var(--hair); border-radius:12px;
+    font-size:15px; font-family:'DM Sans',sans-serif;
+    color:var(--ink); background:#fff; transition:all .2s;
 }
-
-.brand-logo{
- position:relative;
- z-index:2;
+.form-select {
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2315281F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 16px center; padding-right:48px;
 }
+.form-input::placeholder { color:rgba(21,40,31,.3); }
+.form-input:focus, .form-select:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(10,100,188,.08); }
+.error-msg { display:block; margin-top:6px; font-size:13px; color:var(--coral); }
 
-.brand-logo h1{
- font-family:'Fraunces',serif;
- font-size:38px;
- font-weight:800;
- background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.7) 100%);
- -webkit-background-clip:text;
- -webkit-text-fill-color:transparent;
- background-clip:text;
- margin-bottom:8px;
+/* Role cards */
+.role-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px; }
+.role-card input { display:none; }
+.role-card label {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:14px 10px; border:2px solid var(--hair); border-radius:12px;
+    cursor:pointer; transition:border-color .2s, background .2s; text-align:center;
 }
+.role-card label .role-icon { font-size:24px; }
+.role-card label .role-name  { font-size:13px; font-weight:600; color:var(--ink); }
+.role-card input:checked + label { border-color:var(--mint); background:rgba(16,185,129,.06); }
+.role-card label:hover { border-color:var(--blue); }
 
-.brand-tagline{
- font-size:16px;
- color:rgba(255,255,255,.5);
- font-weight:500;
+/* Password strength */
+.pw-bars { display:flex; gap:5px; margin-top:8px; }
+.pw-bar  { flex:1; height:3px; border-radius:2px; background:var(--hair); transition:background .3s; }
+.pw-bar.weak   { background:#E8522A; }
+.pw-bar.fair   { background:#F59E0B; }
+.pw-bar.strong { background:var(--mint); }
+.pw-hint { font-size:11px; color:var(--muted); margin-top:4px; }
+
+/* Terms */
+.terms-wrap { display:flex; gap:10px; align-items:flex-start; margin-bottom:22px; }
+.terms-wrap input { width:17px; height:17px; cursor:pointer; accent-color:var(--blue); flex-shrink:0; margin-top:3px; }
+.terms-wrap label { font-size:13px; color:var(--muted); line-height:1.6; cursor:pointer; }
+.terms-wrap label a { color:var(--blue); font-weight:600; text-decoration:none; }
+.terms-wrap label a:hover { text-decoration:underline; }
+
+.btn-submit {
+    width:100%; padding:16px;
+    background:linear-gradient(135deg,var(--mint) 0%,#059669 100%);
+    color:#fff; font-size:16px; font-weight:700;
+    font-family:'DM Sans',sans-serif; border:none; border-radius:12px;
+    cursor:pointer; transition:all .2s;
+    box-shadow:0 4px 14px rgba(16,185,129,.25);
 }
+.btn-submit:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(16,185,129,.35); }
+.btn-submit:active { transform:translateY(0); }
 
-.brand-features{
- position:relative;
- z-index:2;
- display:flex;
- flex-direction:column;
- gap:32px;
-}
-
-.feature{
- display:flex;
- gap:18px;
- align-items:flex-start;
-}
-
-.feature-icon{
- width:48px;
- height:48px;
- background:rgba(16,185,129,.15);
- border-radius:12px;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-shrink:0;
-}
-
-.feature-icon svg{
- width:22px;
- height:22px;
- stroke:#fff;
- stroke-width:2;
- fill:none;
-}
-
-.feature-content h3{
- font-size:18px;
- font-weight:700;
- color:#fff;
- margin-bottom:6px;
+.divider { position:relative; text-align:center; margin:24px 0; }
+.divider::before { content:''; position:absolute; left:0; top:50%; width:100%; height:1px; background:var(--hair); }
+.divider span {
+    position:relative; background:linear-gradient(135deg,#F2F5F2 0%,#E8F0E8 100%);
+    padding:0 16px; font-size:13px; color:var(--muted); font-weight:500;
 }
 
-.feature-content p{
- font-size:14px;
- color:rgba(255,255,255,.5);
- line-height:1.6;
-}
+.alt-link { text-align:center; font-size:14px; color:var(--muted); }
+.alt-link a { color:var(--blue); font-weight:700; text-decoration:none; }
+.alt-link a:hover { color:#5B21B6; }
 
-.brand-footer{
- position:relative;
- z-index:2;
- font-size:13px;
- color:rgba(255,255,255,.35);
+/* intl switcher */
+.intl-switch {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-bottom:24px; padding:10px 16px; border-radius:10px;
+    background:rgba(10,100,188,.06); border:1px solid rgba(10,100,188,.12);
+    font-size:13px; color:var(--muted);
 }
+.intl-switch a { color:var(--blue); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px; }
+.intl-switch a:hover { text-decoration:underline; }
 
-/* Right Panel - Form */
-.form-panel{
- flex:1;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:40px;
- overflow-y:auto;
+.flash-error {
+    background:#FEF2F2; border:1px solid #FECACA; border-radius:8px;
+    padding:12px 16px; margin-bottom:20px; font-size:14px; color:#DC2626;
+    display:flex; align-items:center; gap:10px;
 }
+.flash-error svg { width:16px; height:16px; stroke:#DC2626; stroke-width:2; fill:none; flex-shrink:0; }
 
-.form-container{
- width:100%;
- max-width:440px;
- padding:20px 0;
+@media(max-width:1024px) { .brand-panel { display:none; } .form-panel { padding:24px; } }
+@media(max-width:639px) {
+    .form-panel { padding:20px; align-items:flex-start; padding-top:32px; }
+    .form-container { max-width:100%; }
+    .form-header h2 { font-size:28px; }
 }
-
-.form-header{
- text-align:center;
- margin-bottom:36px;
-}
-
-.form-header h2{
- font-family:'Fraunces',serif;
- font-size:32px;
- font-weight:800;
- color:var(--ink);
- margin-bottom:10px;
-}
-
-.form-header p{
- font-size:15px;
- color:var(--muted);
-}
-
-/* Form Elements */
-.form-group{
- margin-bottom:20px;
-}
-
-.form-label{
- display:block;
- font-size:14px;
- font-weight:600;
- color:var(--ink);
- margin-bottom:8px;
-}
-
-.input-wrapper{
- position:relative;
-}
-
-.input-icon{
- position:absolute;
- left:16px;
- top:50%;
- transform:translateY(-50%);
- color:var(--muted);
- pointer-events:none;
-}
-
-.input-icon svg{
- width:18px;
- height:18px;
- stroke:currentColor;
- stroke-width:2;
- fill:none;
-}
-
-.form-input,.form-select{
- width:100%;
- padding:14px 16px 14px 48px;
- border:2px solid var(--hair);
- border-radius:12px;
- font-size:15px;
- font-family:'DM Sans',sans-serif;
- color:var(--ink);
- background:#fff;
- transition:all .2s;
-}
-
-.form-select{
- appearance:none;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2315281F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
- background-repeat:no-repeat;
- background-position:right 16px center;
- padding-right:48px;
-}
-
-.form-input::placeholder{
- color:rgba(21,40,31,.3);
-}
-
-.form-input:focus,.form-select:focus{
- outline:none;
- border-color:var(--trust-blue);
- box-shadow:0 0 0 4px rgba(10,100,188,.08);
-}
-
-.error-msg{
- display:block;
- margin-top:6px;
- font-size:13px;
- color:var(--coral);
-}
-
-/* Terms Checkbox */
-.terms-wrapper{
- display:flex;
- gap:10px;
- align-items:flex-start;
- margin-bottom:24px;
-}
-
-.terms-wrapper input{
- width:18px;
- height:18px;
- cursor:pointer;
- accent-color:var(--trust-blue);
- flex-shrink:0;
- margin-top:2px;
-}
-
-.terms-wrapper label{
- font-size:13px;
- color:var(--muted);
- line-height:1.6;
- cursor:pointer;
-}
-
-.terms-wrapper label a{
- color:var(--trust-blue);
- font-weight:600;
- text-decoration:none;
-}
-
-.terms-wrapper label a:hover{
- text-decoration:underline;
-}
-
-/* Submit Button */
-.btn-submit{
- width:100%;
- padding:16px;
- background:linear-gradient(135deg,var(--mint) 0%,#059669 100%);
- color:#fff;
- font-size:16px;
- font-weight:700;
- border:none;
- border-radius:12px;
- cursor:pointer;
- transition:all .2s;
- box-shadow:0 4px 14px rgba(16,185,129,.25);
-}
-
-.btn-submit:hover{
- transform:translateY(-2px);
- box-shadow:0 6px 20px rgba(16,185,129,.35);
-}
-
-.btn-submit:active{
- transform:translateY(0);
-}
-
-/* Divider */
-.divider{
- position:relative;
- text-align:center;
- margin:32px 0;
-}
-
-.divider::before{
- content:'';
- position:absolute;
- left:0;
- top:50%;
- width:100%;
- height:1px;
- background:var(--hair);
-}
-
-.divider span{
- position:relative;
- background:linear-gradient(135deg,#F2F5F2 0%,#E8F0E8 100%);
- padding:0 16px;
- font-size:13px;
- color:var(--muted);
- font-weight:500;
-}
-
-/* Login Link */
-.login-link{
- text-align:center;
- font-size:14px;
- color:var(--muted);
-}
-
-.login-link a{
- color:var(--trust-blue);
- font-weight:700;
- text-decoration:none;
- transition:color .2s;
-}
-
-.login-link a:hover{
- color:#5B21B6;
-}
-
-/* Mobile Responsive */
-@media(max-width:1024px){
- .brand-panel{
- display:none;
- }
- .form-panel{
- padding:24px;
- }
-}
-@media(max-width:639px){
- .form-panel{
- padding:16px;
- align-items:flex-start;
- padding-top:32px;
- }
- .form-container{
- width:100% !important;
- max-width:100% !important;
- padding:0;
- }
- .form-header{
- margin-bottom:24px;
- }
- .form-header h2{
- font-size:26px;
- }
-}
-
-/* SVG Icons */
-svg{
- stroke:currentColor;
- stroke-width:2;
- stroke-linecap:round;
- stroke-linejoin:round;
- fill:none;
-}
- </style>
+svg { stroke-linecap:round; stroke-linejoin:round; }
+    </style>
 </head>
 <body>
+<div class="auth-wrap">
 
-<div class="register-container">
- {{-- Left Panel - Brand --}}
- <div class="brand-panel">
- <div class="brand-logo">
- <a href="{{ route('home') }}" style="display:inline-block;">
- <img src="/images/logo.svg" alt="Mwalimu" style="height:48px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));">
- </a>
- <p class="brand-tagline">Join Kenya's Premier Tutoring Platform</p>
- </div>
+    {{-- Left brand panel --}}
+    <div class="brand-panel">
+        <div class="brand-logo">
+            <a href="{{ route('home') }}">
+                <img src="/images/logo.svg" alt="Mwalimu">
+            </a>
+            <p class="brand-tagline">Join Kenya's Premier Tutoring Platform</p>
+        </div>
 
- <div class="brand-features">
- <div class="feature">
- <div class="feature-icon">
- <svg viewBox="0 0 24 24">
- <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
- <path d="M6 12v5c3 3 9 3 12 0v-5"/>
- </svg>
- </div>
- <div class="feature-content">
- <h3>Learn from the Best</h3>
- <p>TSC-registered tutors with proven track records in education</p>
- </div>
- </div>
+        <div class="brand-middle">
+            <h2 class="brand-headline">Start your<br><em>learning</em> journey<br>today</h2>
+            <p class="brand-sub">CBC, KCPE, KCSE — find a TSC-verified tutor or join a group exam clinic.</p>
 
- <div class="feature">
- <div class="feature-icon">
- <svg viewBox="0 0 24 24">
- <circle cx="12" cy="12" r="10"/>
- <polyline points="12 6 12 12 16 14"/>
- </svg>
- </div>
- <div class="feature-content">
- <h3>Flexible Scheduling</h3>
- <p>Book sessions at your convenience with instant confirmation</p>
- </div>
- </div>
+            <div class="brand-steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Create your account</h4>
+                        <p>Student, parent or tutor — sign up in under 2 minutes</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Find your tutor</h4>
+                        <p>Browse by subject, grade, rating and availability</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Book &amp; learn live</h4>
+                        <p>Instant 1-on-1 video sessions powered by Jitsi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
- <div class="feature">
- <div class="feature-icon">
- <svg viewBox="0 0 24 24">
- <path d="M12 2L2 7l10 5 10-5-10-5z"/>
- <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
- </svg>
- </div>
- <div class="feature-content">
- <h3>Exam Clinics</h3>
- <p>Join group revision sessions for focused exam preparation</p>
- </div>
- </div>
- </div>
+        <div class="brand-footer">&copy; {{ date('Y') }} Mwalimu. Empowering learners across Kenya.</div>
+    </div>
 
- <div class="brand-footer">
-  2026 Mwalimu. Empowering learners nationwide.
- </div>
- </div>
+    {{-- Right form panel --}}
+    <div class="form-panel">
+        <div class="form-container">
 
- {{-- Right Panel - Form --}}
- <div class="form-panel">
- <div class="form-container">
- <div class="form-header">
- <h2>Create Account</h2>
- <p>Start your learning journey today</p>
- </div>
+            <div class="form-header">
+                <h2>Create account</h2>
+                <p>Start your Mwalimu journey today</p>
+            </div>
 
- <form action="{{ route('register') }}" method="POST">
- @csrf
+            {{-- Intl switcher --}}
+            <div class="intl-switch">
+                🌍 Cambridge, IB or Edexcel?
+                <a href="{{ route('register', ['from' => 'intl']) }}">
+                    Use Mwalimu Global &rarr;
+                </a>
+            </div>
 
- {{-- Name Field --}}
- <div class="form-group">
- <label for="name" class="form-label">Full Name</label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
- <circle cx="12" cy="7" r="4"/>
- </svg>
- </div>
- <input 
- type="text" 
- id="name" 
- name="name" 
- class="form-input" 
- placeholder="John Doe"
- value="{{ old('name') }}"
- required
- autocomplete="name">
- </div>
- @error('name')
- <span class="error-msg">{{ $message }}</span>
- @enderror
- </div>
+            @if($errors->any())
+            <div class="flash-error">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                {{ $errors->first() }}
+            </div>
+            @endif
 
- {{-- Email Field --}}
- <div class="form-group">
- <label for="email" class="form-label">Email Address</label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
- <polyline points="22,6 12,13 2,6"/>
- </svg>
- </div>
- <input 
- type="email" 
- id="email" 
- name="email" 
- class="form-input" 
- placeholder="you@example.com"
- value="{{ old('email') }}"
- required
- autocomplete="email">
- </div>
- @error('email')
- <span class="error-msg">{{ $message }}</span>
- @enderror
- </div>
+            <form action="{{ route('register') }}" method="POST">
+                @csrf
 
- {{-- Phone Field --}}
- <div class="form-group">
- <label for="phone" class="form-label">Phone Number <span style="color:var(--coral);">*</span></label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
- </svg>
- </div>
- <input 
- type="tel" 
- id="phone" 
- name="phone" 
- class="form-input" 
- placeholder="+254 700 000 000"
- value="{{ old('phone') }}"
- autocomplete="tel"
- required>
- </div>
- @error('phone')
- <span class="error-msg">{{ $message }}</span>
- @enderror
- </div>
+                <div class="form-group">
+                    <label for="name" class="form-label">Full name</label>
+                    <div class="input-wrap">
+                        <div class="input-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                        <input type="text" id="name" name="name" class="form-input" placeholder="Your full name" value="{{ old('name') }}" required autocomplete="name">
+                    </div>
+                    @error('name')<span class="error-msg">{{ $message }}</span>@enderror
+                </div>
 
- {{-- Role Field --}}
- <div class="form-group">
- <label for="role" class="form-label">I am a...</label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
- <circle cx="9" cy="7" r="4"/>
- <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
- <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
- </svg>
- </div>
- <select id="role" name="role" class="form-select" required>
- <option value="">Select your role</option>
- <option value="student" {{ old('role') === 'student' ? 'selected' : '' }}>Student</option>
- <option value="parent" {{ old('role') === 'parent' ? 'selected' : '' }}>Parent/Guardian</option>
- <option value="tutor" {{ old('role') === 'tutor' ? 'selected' : '' }}>Tutor</option>
- </select>
- </div>
- @error('role')
- <span class="error-msg">{{ $message }}</span>
- @enderror
- </div>
+                <div class="form-group">
+                    <label for="email" class="form-label">Email address</label>
+                    <div class="input-wrap">
+                        <div class="input-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" value="{{ old('email') }}" required autocomplete="email">
+                    </div>
+                    @error('email')<span class="error-msg">{{ $message }}</span>@enderror
+                </div>
 
- {{-- Password Field --}}
- <div class="form-group">
- <label for="password" class="form-label">Password</label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <rect x="3" y="11" width="18" height="11" rx="2"/>
- <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
- </svg>
- </div>
- <input 
- type="password" 
- id="password" 
- name="password" 
- class="form-input" 
- placeholder=""
- required
- autocomplete="new-password">
- </div>
- @error('password')
- <span class="error-msg">{{ $message }}</span>
- @enderror
- 
- {{-- Password Strength Indicator --}}
- @include('components.password-strength')
- </div>
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone number</label>
+                    <div class="input-wrap">
+                        <div class="input-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+                        <input type="tel" id="phone" name="phone" class="form-input" placeholder="+254 700 000 000" value="{{ old('phone') }}" autocomplete="tel">
+                    </div>
+                    @error('phone')<span class="error-msg">{{ $message }}</span>@enderror
+                </div>
 
- {{-- Confirm Password Field --}}
- <div class="form-group">
- <label for="password_confirmation" class="form-label">Confirm Password</label>
- <div class="input-wrapper">
- <div class="input-icon">
- <svg viewBox="0 0 24 24">
- <rect x="3" y="11" width="18" height="11" rx="2"/>
- <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
- </svg>
- </div>
- <input 
- type="password" 
- id="password_confirmation" 
- name="password_confirmation" 
- class="form-input" 
- placeholder=""
- required
- autocomplete="new-password">
- </div>
- </div>
+                <div class="form-group">
+                    <label class="form-label">I am a…</label>
+                    <div class="role-cards">
+                        <div class="role-card">
+                            <input type="radio" id="role_student" name="role" value="student" {{ old('role','student') === 'student' ? 'checked' : '' }}>
+                            <label for="role_student"><span class="role-icon">🎓</span><span class="role-name">Student</span></label>
+                        </div>
+                        <div class="role-card">
+                            <input type="radio" id="role_parent" name="role" value="parent" {{ old('role') === 'parent' ? 'checked' : '' }}>
+                            <label for="role_parent"><span class="role-icon">👨‍👩‍👧</span><span class="role-name">Parent</span></label>
+                        </div>
+                        <div class="role-card">
+                            <input type="radio" id="role_tutor" name="role" value="tutor" {{ old('role') === 'tutor' ? 'checked' : '' }}>
+                            <label for="role_tutor"><span class="role-icon">📚</span><span class="role-name">Tutor</span></label>
+                        </div>
+                    </div>
+                    @error('role')<span class="error-msg">{{ $message }}</span>@enderror
+                </div>
 
- {{-- Terms Checkbox --}}
- <div class="terms-wrapper">
- <input type="checkbox" id="terms" name="terms" required>
- <label for="terms">
- I agree to the
- <a href="{{ route('terms-of-service') }}" target="_blank" rel="noopener">Terms of Service</a>
- and
- <a href="{{ route('privacy-policy') }}" target="_blank" rel="noopener">Privacy Policy</a>
- </label>
- </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <div class="input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                        <input type="password" id="password" name="password" class="form-input" required autocomplete="new-password" oninput="checkPw(this.value)">
+                    </div>
+                    <div class="pw-bars">
+                        <div class="pw-bar" id="b1"></div><div class="pw-bar" id="b2"></div>
+                        <div class="pw-bar" id="b3"></div><div class="pw-bar" id="b4"></div>
+                    </div>
+                    <div class="pw-hint" id="pw-hint"></div>
+                    @error('password')<span class="error-msg">{{ $message }}</span>@enderror
+                    @include('components.password-strength')
+                </div>
 
- {{-- Submit Button --}}
- <button type="submit" class="btn-submit">
- Create Account
- </button>
- </form>
+                <div class="form-group">
+                    <label for="password_confirmation" class="form-label">Confirm password</label>
+                    <div class="input-wrap">
+                        <div class="input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-input" required autocomplete="new-password">
+                    </div>
+                </div>
 
- {{-- Divider --}}
- <div class="divider">
- <span>Already have an account?</span>
- </div>
+                <div class="terms-wrap">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">
+                        I agree to the
+                        <a href="{{ route('terms-of-service') }}" target="_blank">Terms of Service</a>
+                        and
+                        <a href="{{ route('privacy-policy') }}" target="_blank">Privacy Policy</a>
+                    </label>
+                </div>
 
- {{-- Login Link --}}
- <div class="login-link">
- <a href="{{ route('login') }}">Sign in instead</a>
- </div>
- </div>
- </div>
+                <button type="submit" class="btn-submit">Create Mwalimu Account</button>
+            </form>
+
+            <div class="divider"><span>Already have an account?</span></div>
+            <div class="alt-link"><a href="{{ route('login') }}">Sign in instead</a></div>
+
+        </div>
+    </div>
+
 </div>
-
-@if($errors->any())
 <script>
- document.addEventListener('DOMContentLoaded', function () {
- const msg = document.createElement('div');
- msg.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#E8522A;color:#fff;padding:14px 24px;border-radius:10px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:90vw;text-align:center;';
- msg.textContent = '{{ $errors->first() }}';
- document.body.appendChild(msg);
- setTimeout(() => msg.remove(), 5000);
- });
+function checkPw(v) {
+    const bars = [1,2,3,4].map(i => document.getElementById('b'+i));
+    const hint = document.getElementById('pw-hint');
+    bars.forEach(b => b.className = 'pw-bar');
+    if (!v) { hint.textContent = ''; return; }
+    let s = 0;
+    if (v.length >= 8)             s++;
+    if (/[A-Z]/.test(v))           s++;
+    if (/[0-9]/.test(v))           s++;
+    if (/[^A-Za-z0-9]/.test(v))   s++;
+    const cls = s <= 1 ? 'weak' : s <= 2 ? 'fair' : 'strong';
+    const lbl = s <= 1 ? 'Weak' : s <= 2 ? 'Fair' : s === 3 ? 'Good' : 'Strong';
+    for (let i = 0; i < s; i++) bars[i].classList.add(cls);
+    hint.textContent = lbl;
+    hint.style.color = cls === 'weak' ? '#E8522A' : cls === 'fair' ? '#F59E0B' : '#10B981';
+}
 </script>
-@endif
-
 </body>
 </html>
-

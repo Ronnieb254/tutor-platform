@@ -11,8 +11,28 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
+        // Only switch to the intl skin when explicitly requested via ?from=intl.
+        // A stale session from a previous visit is honoured ONLY if ?from is absent
+        // and the user is coming directly from an /intl/* page (path starts with /intl).
+        $fromParam = $request->query('from');
+        $refererPath = parse_url($request->headers->get('referer', ''), PHP_URL_PATH) ?? '';
+        $sessionSkin = $request->session()->get('auth_skin');
+
+        $isIntl = $fromParam === 'intl'
+               || ($fromParam === null && $sessionSkin === 'intl' && str_starts_with($refererPath, '/intl'));
+
+        // Explicit Kenyan request always clears the intl skin
+        if ($fromParam === 'kenyan' || ($fromParam === null && !str_starts_with($refererPath, '/intl'))) {
+            $request->session()->forget('auth_skin');
+        }
+
+        if ($isIntl) {
+            $request->session()->put('auth_skin', 'intl');
+            return view('auth.international.login');
+        }
+
         return view('auth.login');
     }
 

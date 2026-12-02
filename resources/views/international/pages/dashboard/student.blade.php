@@ -463,12 +463,13 @@ td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
           <i class="fa-solid fa-comment-dots" style="font-size:40px;color:#F59E0B;display:block;margin-bottom:16px;"></i>
           <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#1A2D3D;margin-bottom:8px;">Your Messages</h3>
           <p style="font-size:14px;color:rgba(26,45,61,.55);margin-bottom:20px;">
-            Visit your messages at
-            <a href="{{ route('messages.index') }}" style="color:#F59E0B;font-weight:600;">
-              Messages <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
-            </a>
+          <button @click="tab='messages'" class="intl-sb-link" style="background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;width:100%;">
+            Visit your messages in the
+            <strong style="color:#F59E0B;">Messages</strong> tab
+            <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+          </button>
           </p>
-          <a href="{{ route('messages.index') }}" class="intl-btn intl-btn-primary">Open Messages</a>
+          <button @click="tab='messages'" class="intl-btn intl-btn-primary">Open Messages</button>
         </div>
       </div>
 
@@ -484,9 +485,9 @@ td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(26,45,61,.5);margin-bottom:4px;">Email</div>
             <div style="font-size:15px;color:rgba(26,45,61,.7);">{{ auth()->user()->email }}</div>
           </div>
-          <a href="{{ route('profile.edit') }}" class="intl-btn intl-btn-primary" style="font-size:13px;padding:9px 20px;">
+          <button @click="tab='settings'" class="intl-btn intl-btn-primary" style="font-size:13px;padding:9px 20px;">
             <i class="fa-solid fa-pen"></i> Edit Profile
-          </a>
+          </button>
         </div>
       </div>
 

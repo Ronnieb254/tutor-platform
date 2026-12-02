@@ -188,9 +188,10 @@ td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
               @click="tab='rate'; sidebarOpen=false">
         <i class="fa-solid fa-tag" style="width:16px;text-align:center;"></i> My Rate
       </button>
-      <a href="{{ route('profile.edit') }}" class="intl-sb-link">
+      <button class="intl-sb-link" :class="tab==='profile' ? 'active' : ''"
+              @click="tab='profile'; sidebarOpen=false">
         <i class="fa-solid fa-user-pen" style="width:16px;text-align:center;"></i> Profile
-      </a>
+      </button>
     </nav>
 
     {{-- Sidebar footer --}}
