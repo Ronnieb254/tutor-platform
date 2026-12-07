@@ -27,8 +27,10 @@ class AppServiceProvider extends ServiceProvider
                 ->mixedCase()
                 ->letters()
                 ->numbers()
-                ->symbols()
-                ->uncompromised();
+                ->symbols();
+            // Note: .uncompromised() removed — it makes an external HTTP request to
+            // HaveIBeenPwned on every validation, causing 504 timeouts when the
+            // outbound connection is slow or blocked.
         });
     }
 }

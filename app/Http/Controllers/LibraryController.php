@@ -18,7 +18,7 @@ class LibraryController extends Controller
         $query = BlogPost::published()->with(['author', 'category', 'subject']);
 
         // Filter by curriculum track (always — default is kenyan).
-        if (\Schema::hasColumn('blog_posts', 'curriculum_id')) {
+        if (app('schema.cache')->has('blog_posts', 'curriculum_id')) {
             $query->where(function ($q) use ($track) {
                 $q->whereHas('curriculum', fn($c) => $c->where('track', $track))
                   ->orWhereNull('curriculum_id');

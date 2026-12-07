@@ -123,13 +123,9 @@ $sessionNames = [20=>'Quick Help',40=>'Guided Practice',60=>'Deep Dive','60_grou
  </a>
  </div>
  @else
- <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:36px;">
- <a href="{{ route('tutor.dashboard') }}" class="btn btn-v" style="font-size:15px;padding:14px 32px;">
- <i class="fa-solid fa-chart-bar"></i> Go to Dashboard
- </a>
- {{-- <a href="{{ route('examiner.dashboard') }}" class="btn btn-o" style="font-size:15px;padding:14px 32px;">
- <span style="font-size:inherit;"><i class="fa-solid fa-user"></i><i class="fa-solid fa-school"></i></span> Examiner Dashboard
- </a> --}}
+ <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:2px;">
+ 
+
  </div>
  @endif
 

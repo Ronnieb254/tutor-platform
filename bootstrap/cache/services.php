@@ -31,6 +31,7 @@
     27 => 'Termwind\\Laravel\\TermwindServiceProvider',
     28 => 'PragmaRX\\Google2FALaravel\\ServiceProvider',
     29 => 'Spatie\\Permission\\PermissionServiceProvider',
+    30 => 'App\\Providers\\SchemaCheckServiceProvider',
   ),
   'eager' => 
   array (
@@ -50,6 +51,7 @@
     13 => 'Termwind\\Laravel\\TermwindServiceProvider',
     14 => 'PragmaRX\\Google2FALaravel\\ServiceProvider',
     15 => 'Spatie\\Permission\\PermissionServiceProvider',
+    16 => 'App\\Providers\\SchemaCheckServiceProvider',
   ),
   'deferred' => 
   array (

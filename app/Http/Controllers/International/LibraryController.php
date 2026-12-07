@@ -19,7 +19,7 @@ class LibraryController extends Controller
         $query = BlogPost::published()->with(['author', 'category', 'subject']);
 
         // Hard-lock to international track
-        if (\Schema::hasColumn('blog_posts', 'curriculum_id')) {
+        if (app('schema.cache')->has('blog_posts', 'curriculum_id')) {
             $query->where(function ($q) {
                 $q->whereHas('curriculum', fn($c) => $c->where('track', 'international'))
                   ->orWhereNull('curriculum_id');

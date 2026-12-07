@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
+    ->withProviders([
+        App\Providers\SchemaCheckServiceProvider::class,
+    ])
     ->withMiddleware(function (Middleware $middleware) {
         // Exclude Daraja M-Pesa callback from CSRF (Safaricom POSTs without a token)
         $middleware->validateCsrfTokens(except: [

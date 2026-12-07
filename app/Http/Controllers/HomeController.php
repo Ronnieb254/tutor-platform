@@ -8,6 +8,7 @@ use App\Models\TutorProfile;
 use App\Models\BlogPost;
 use App\Models\ExaminerClinic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -19,36 +20,47 @@ class HomeController extends Controller
             $variant = 'kenyan';
         }
 
-        // Featured tutors: show tutors who teach this curriculum OR have no curriculum set (default = kenyan).
-        $featuredTutors = TutorProfile::approved()
-            ->with(['user', 'subjects'])
-            ->where(fn($q) => $q
-                ->whereHas('approvedCurricula', fn($c) => $c->where('track', $variant))
-                ->orWhereDoesntHave('approvedCurricula')
-            )
-            ->orderByDesc('rating_avg')
-            ->take(6)
-            ->get();
+        // Cache whether the clinics table has curriculum_id — avoids hitting
+        // INFORMATION_SCHEMA on every single request.
+        $clinicsHasCurriculumId = Cache::remember('schema.examiner_clinics.has_curriculum_id', 3600, function () {
+            return \Schema::hasColumn('examiner_clinics', 'curriculum_id');
+        });
 
-        $recentPosts = BlogPost::published()->with('author')->latest('published_at')->take(3)->get();
+        // Featured tutors cached per variant for 5 minutes.
+        $featuredTutors = Cache::remember("home.featured_tutors.{$variant}", 300, function () use ($variant) {
+            return TutorProfile::approved()
+                ->with(['user', 'subjects'])
+                ->where(fn($q) => $q
+                    ->whereHas('approvedCurricula', fn($c) => $c->where('track', $variant))
+                    ->orWhereDoesntHave('approvedCurricula')
+                )
+                ->orderByDesc('rating_avg')
+                ->take(6)
+                ->get();
+        });
 
-        // Upcoming clinics filtered to the active curriculum track.
-        $upcomingClinics = ExaminerClinic::upcoming()
-            ->with(['tutor', 'subject'])
-            ->when(\Schema::hasColumn('examiner_clinics', 'curriculum_id'), fn($q) => $q->where(function ($inner) use ($variant) {
-                $inner->whereHas('curriculum', fn($c) => $c->where('track', $variant))
-                      ->orWhereNull('curriculum_id');
-            }))
-            ->orderBy('scheduled_at')
-            ->take(4)
-            ->get();
+        $recentPosts = Cache::remember('home.recent_posts', 300, function () {
+            return BlogPost::published()->with('author')->latest('published_at')->take(3)->get();
+        });
 
-        // Categories/subjects for Kenyan variant only (international uses different UX).
+        // Upcoming clinics — short cache (1 min) since they change more often.
+        $upcomingClinics = Cache::remember("home.upcoming_clinics.{$variant}", 60, function () use ($variant, $clinicsHasCurriculumId) {
+            return ExaminerClinic::upcoming()
+                ->with(['tutor', 'subject'])
+                ->when($clinicsHasCurriculumId, fn($q) => $q->where(function ($inner) use ($variant) {
+                    $inner->whereHas('curriculum', fn($c) => $c->where('track', $variant))
+                          ->orWhereNull('curriculum_id');
+                }))
+                ->orderBy('scheduled_at')
+                ->take(4)
+                ->get();
+        });
+
+        // Categories — only for Kenyan variant, cached 10 min.
         $categories = $variant === 'kenyan'
-            ? Category::active()->with([
-                'subjects' => fn($q) => $q->whereHas('curriculum', fn($c) => $c->where('track', 'kenyan'))
-                                           ->orWhereNull('curriculum_id')
-              ])->take(8)->get()
+            ? Cache::remember('home.categories.kenyan', 600, function () {
+                return Category::active()->with(['subjects'])->take(8)->get();
+              })
             : [];
 
         $viewName = $variant === 'international' ? 'pages.home-international' : 'pages.home';
